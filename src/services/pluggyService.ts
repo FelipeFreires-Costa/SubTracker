@@ -4,6 +4,7 @@ import type {
   FaturaMesAtual,
   ImportarPluggyResponse,
   RelatorioAvaliacaoHeuristica,
+  RelatorioNaoEntraram,
 } from '../types/Conta';
 import { apiDownload, apiRequest } from './apiClient';
 
@@ -32,6 +33,11 @@ export const pluggyService = {
     return apiRequest<ConexaoPluggyStatus>('/pluggy/conexao', {
       method: 'DELETE',
     });
+  },
+
+  contasQueNaoEntraram(fonte: 'banco' | 'local' = 'banco'): Promise<RelatorioNaoEntraram> {
+    const query = fonte === 'local' ? '?origem=local' : '';
+    return apiRequest<RelatorioNaoEntraram>(`/pluggy/nao-entraram${query}`);
   },
 
   avaliacaoHeuristica(): Promise<RelatorioAvaliacaoHeuristica> {

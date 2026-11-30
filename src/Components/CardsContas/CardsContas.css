@@ -315,6 +315,12 @@
   border-color: color-mix(in srgb, var(--agua) 45%, var(--linha));
 }
 
+.meta-origem.local {
+  color: #c9a45c;
+  border-style: dashed;
+  border-color: color-mix(in srgb, #c9a45c 45%, var(--linha));
+}
+
 .meta-origem.manual {
   color: var(--tinta-fraca);
 }
@@ -492,20 +498,75 @@
   padding: 24px 0;
 }
 
+/* ───────── Tablet ───────── */
+@media (max-width: 1024px) {
+  .lista-extrato {
+    padding: 18px 16px 10px;
+  }
+}
+
+/* ───────── Celular ───────── */
 @media (max-width: 768px) {
-  .main-content {
-    padding: 8px 14px 0;
+  .lista-extrato {
+    margin-bottom: 16px;
+    padding: 14px 12px 8px;
+  }
+
+  .lista-extrato-topo {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .lista-busca {
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 6px 12px;
+  }
+
+  /* Filtros em uma linha que rola para o lado, sem quebrar o layout */
+  .lista-filtros {
+    flex: 1 1 100%;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lista-filtros::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lista-filtros button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    border-color: var(--linha);
+  }
+
+  .lista-filtros button.ativo {
+    border-color: transparent;
+  }
+
+  .grupo-mes {
+    margin-bottom: 12px;
   }
 
   .linha-conta-corpo {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 38px minmax(0, 1fr) minmax(104px, auto);
     grid-template-areas:
       'icone info valor'
-      'icone acoes acoes';
+      'pagar pagar menu';
+    gap: 10px 12px;
+    padding: 12px;
   }
 
   .linha-icone {
     grid-area: icone;
+    align-self: start;
   }
 
   .linha-info {
@@ -514,19 +575,64 @@
 
   .linha-valor-bloco {
     grid-area: valor;
+    align-self: start;
+    min-width: 0;
+  }
+
+  .meta-chip {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+  }
+
+  .linha-meta {
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .linha-valor {
+    font-size: 1rem;
   }
 
   .pagar {
-    grid-area: acoes;
-    justify-self: start;
+    grid-area: pagar;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
   }
 
   .acoes-menu {
-    grid-area: acoes;
+    grid-area: menu;
     justify-self: end;
+  }
+
+  .btn-tres-pontos {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .dropdown-menu {
+    min-width: 190px;
+  }
+
+  .dropdown-menu button {
+    min-height: 48px;
+    font-size: 0.95rem;
   }
 
   .status-pill {
     display: none;
+  }
+
+  .linha-info h3 {
+    font-size: 1rem;
+  }
+
+  .card-conteudo-extra.aberto {
+    padding: 0 12px 12px;
+  }
+
+  .lista-extrato-rodape {
+    flex-direction: column;
+    gap: 4px;
   }
 }

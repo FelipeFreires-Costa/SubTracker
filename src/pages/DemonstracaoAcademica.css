@@ -1,6 +1,5 @@
 .demo-pagina {
-  width: auto;
-  margin: 24px 28px 48px;
+  padding: 24px 28px 48px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -449,26 +448,216 @@
   .demo-kpi-grid,
   .demo-metricas-grid,
   .demo-duas-colunas {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .demo-matriz {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
   .demo-pagina {
-    margin: 16px;
+    padding: 16px 16px 32px;
   }
 
   .demo-kpi-grid,
   .demo-metricas-grid,
   .demo-duas-colunas {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .demo-painel dl {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .demo-cabecalho h1 {
+    font-size: 1.45rem;
+  }
+
+  .demo-cabecalho p {
+    font-size: 0.95rem;
+  }
+
+  /* abas numa linha que rola para o lado */
+  .demo-abas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 0 16px 10px;
+    scrollbar-width: none;
+  }
+
+  .demo-abas::-webkit-scrollbar {
+    display: none;
+  }
+
+  .demo-abas button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .demo-card {
+    padding: 14px;
+  }
+
+  .demo-kpi-grid,
+  .demo-metricas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .demo-metrica {
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .demo-metrica strong {
+    font-size: 1.3rem;
+  }
+
+  .demo-acoes button {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+
+  .demo-filtros input {
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .demo-chip-filtro {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  .demo-barra-comp {
+    grid-template-columns: 96px 1fr 52px;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .demo-painel dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .demo-painel dd {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 380px) {
+  .demo-kpi-grid,
+  .demo-metricas-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── Geração aleatória e medição ───────── */
+.demo-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-top: 14px;
+}
+
+.demo-tamanho {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--tinta-fraca);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.demo-tamanho select {
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+}
+
+.demo-semente {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px dashed color-mix(in srgb, var(--agua) 45%, var(--linha));
+  border-radius: var(--raio);
+  color: var(--tinta-fraca);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+.demo-acoes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-tabela-rolagem {
+  max-height: 440px;
+  overflow-y: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.demo-tabela-rolagem .demo-tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--folha);
+}
+
+.demo-badge.acerto {
+  color: #9fd0b0;
+  background: color-mix(in srgb, #3d7a55 18%, transparent);
+  border-color: color-mix(in srgb, #3d7a55 35%, #333);
+}
+
+.demo-badge.erro {
+  color: #f0b3b3;
+  background: color-mix(in srgb, var(--alerta) 16%, transparent);
+  border-color: color-mix(in srgb, var(--alerta) 40%, #333);
+}
+
+.demo-valor-erro {
+  color: var(--alerta) !important;
+}
+
+.demo-esperado {
+  color: var(--tinta-fraca);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .demo-controles {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .demo-tamanho select {
+    width: 100%;
+  }
+
+  .demo-semente {
+    justify-content: center;
+  }
+
+  .demo-tabela-rolagem {
+    max-height: 380px;
+  }
+
+  .demo-acoes button {
+    justify-content: center;
   }
 }

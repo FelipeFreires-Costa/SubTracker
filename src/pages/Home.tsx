@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -18,7 +19,7 @@ import {
 import { HiOutlineTrendingDown } from 'react-icons/hi';
 import { ModalConfirmacao } from '../Components/ModalConfirmacao/ModalConfirmacao';
 import { ModalConta } from '../Components/ModalConta/ModalConta';
-import { ModalDrenos } from '../Components/ModalDrenos/ModalDrenos';
+import { ModalNaoEntraram } from '../Components/ModalNaoEntraram/ModalNaoEntraram';
 import { useContas } from '../hooks/useContas';
 import { pluggyService } from '../services/pluggyService';
 import { ApiError } from '../services/apiClient';
@@ -30,7 +31,6 @@ import {
   formatarData,
   formatarDiaMes,
   formatarDinheiro,
-  formatarPercentual,
   proximaContaAberta,
   proximasCobrancas,
   resumoAlertas,
@@ -40,15 +40,31 @@ import {
   nomeParaExibicao,
   contaEstaPaga,
   agruparPorMes,
-  custoMensal,
-  maioresDrenos,
   textoHistoricoGasto,
   totalJaGasto,
   serieGastoMensal,
+  contasNoMes,
+  cabecalhoDoMes,
 } from '../utils/contaHelpers';
 import './Home.css';
 
 const MODO_SANDBOX = import.meta.env.VITE_PLUGGY_SANDBOX !== 'false';
+
+type FiltroLista = 'todos' | 'proximos' | 'pagar' | 'pagas';
+
+/** Rótulo curto para o eixo do gráfico: R$600, R$2,4k, R$37k. */
+function rotuloEixoValor(valor: number) {
+  if (valor < 1000) return `R$${Math.round(valor)}`;
+  const mil = valor / 1000;
+  const texto = mil >= 10 ? String(Math.round(mil)) : mil.toFixed(1).replace('.', ',').replace(',0', '');
+  return `R$${texto}k`;
+}
+
+function rolarPara(elemento: HTMLElement | null, bloco: ScrollLogicalPosition) {
+  if (!elemento) return;
+  const reduzir = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  elemento.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: bloco });
+}
 
 // Usa a mensagem do servidor/conexão quando houver; senão, o texto padrão da ação.
 function mensagemDoErro(error: unknown, padrao: string): string {
@@ -70,6 +86,7 @@ export function Home() {
     conexao,
     sincronizarPluggy,
     importarSandbox,
+    limparContasGeradas,
     desconectarPluggy,
   } = useContas();
 
@@ -84,12 +101,21 @@ export function Home() {
   const [cicloInput, setCicloInput] = useState('mensal');
 
   const [busca, setBusca] = useState('');
-  const [filtro, setFiltro] = useState<'todos' | 'pagar' | 'pagas'>('todos');
+  const [filtro, setFiltro] = useState<FiltroLista>('todos');
+  const [mesSelecionado, setMesSelecionado] = useState<string | null>(null);
+  const listaRef = useRef<HTMLDivElement>(null);
+  const detalheMesRef = useRef<HTMLElement>(null);
   const [baixandoExtrato, setBaixandoExtrato] = useState(false);
   const [atualizandoBanco, setAtualizandoBanco] = useState(false);
   const [avisoBanco, setAvisoBanco] = useState<string | null>(null);
-  const [modalDrenosAberto, setModalDrenosAberto] = useState(false);
   const [modoSerie, setModoSerie] = useState<'mensal' | 'anual'>('mensal');
+  const [confirmarLimpezaAberto, setConfirmarLimpezaAberto] = useState(false);
+  const [naoEntraramAberto, setNaoEntraramAberto] = useState(false);
+
+  const totalGeradasLocalmente = useMemo(
+    () => contas.filter((conta) => conta.origem === 'local').length,
+    [contas],
+  );
 
   const listaContas = useMemo(
     () => contas.filter((conta) => !ehParcela(conta)),
@@ -97,10 +123,18 @@ export function Home() {
   );
   const gastos = useMemo(() => resumoDeGastos(listaContas), [listaContas]);
   const jaGasto = useMemo(() => totalJaGasto(listaContas), [listaContas]);
-  const drenos = useMemo(() => maioresDrenos(listaContas, 3), [listaContas]);
   const proximas30 = useMemo(() => proximasCobrancas(listaContas, 30), [listaContas]);
   const proximas = useMemo(() => proximas30.slice(0, 5), [proximas30]);
+  const idsProximos = useMemo(() => new Set(proximas30.map((conta) => conta.id)), [proximas30]);
   const serieMensal = useMemo(() => serieGastoMensal(listaContas, 12), [listaContas]);
+  const contasDoMes = useMemo(
+    () => (mesSelecionado ? contasNoMes(listaContas, mesSelecionado) : []),
+    [listaContas, mesSelecionado],
+  );
+  const totalDoMes = useMemo(
+    () => Number(contasDoMes.reduce((soma, item) => soma + item.valor, 0).toFixed(2)),
+    [contasDoMes],
+  );
   const serieGrafico = useMemo(() => {
     if (modoSerie === 'mensal') return serieMensal;
     const anual = serieMensal.reduce((soma, ponto) => soma + ponto.total, 0);
@@ -116,6 +150,7 @@ export function Home() {
 
     const filtradas = listaContas.filter((conta) => {
       const paga = contaEstaPaga(conta);
+      if (filtro === 'proximos' && !idsProximos.has(conta.id)) return false;
       if (filtro === 'pagar' && paga) return false;
       if (filtro === 'pagas' && !paga) return false;
       if (!texto) return true;
@@ -132,9 +167,27 @@ export function Home() {
       if (pagaA !== pagaB) return pagaA ? 1 : -1;
       return dataDeAlerta(a).localeCompare(dataDeAlerta(b));
     });
-  }, [listaContas, busca, filtro]);
+  }, [listaContas, busca, filtro, idsProximos]);
 
   const gruposMes = useMemo(() => agruparPorMes(contasVisiveis), [contasVisiveis]);
+
+  // Ao escolher um mês no gráfico, leva a vista até o detalhe (só se ele estiver fora da tela).
+  useEffect(() => {
+    if (mesSelecionado) rolarPara(detalheMesRef.current, 'nearest');
+  }, [mesSelecionado]);
+
+  function irParaLista(novoFiltro: FiltroLista) {
+    setBusca('');
+    setFiltro(novoFiltro);
+    window.requestAnimationFrame(() => rolarPara(listaRef.current, 'start'));
+  }
+
+  function selecionarMes(indice: number) {
+    if (modoSerie !== 'mensal') return;
+    const chave = serieGrafico[indice]?.chave;
+    if (!chave) return;
+    setMesSelecionado((atual) => (atual === chave ? null : chave));
+  }
 
   const proxima = useMemo(() => proximaContaAberta(listaContas), [listaContas]);
   const alertas = useMemo(() => resumoAlertas(listaContas), [listaContas]);
@@ -201,6 +254,18 @@ export function Home() {
     } catch (error) {
       tratarErro(error, 'Não deu para carregar os cenários de teste.');
       alert(mensagemDoErro(error, 'Não deu para carregar os cenários de teste.'));
+    }
+  }
+
+  async function confirmarLimpezaGeradas() {
+    try {
+      await limparContasGeradas();
+      setMesSelecionado(null);
+    } catch (error) {
+      tratarErro(error, 'Não deu para limpar as contas geradas.');
+      alert(mensagemDoErro(error, 'Não deu para limpar as contas geradas. Tente de novo.'));
+    } finally {
+      setConfirmarLimpezaAberto(false);
     }
   }
 
@@ -379,14 +444,6 @@ export function Home() {
                   <HiOutlineTrendingDown size={14} aria-hidden="true" />
                   Total em assinaturas
                 </span>
-                <button
-                  type="button"
-                  className="linkish"
-                  onClick={() => setModalDrenosAberto(true)}
-                  style={{ background: 'none', border: 'none', color: 'var(--agua)', cursor: 'pointer', fontWeight: 700, fontSize: '0.78rem' }}
-                >
-                  Ver drenos
-                </button>
               </div>
               <strong>{formatarDinheiro(gastos.porMes)}</strong>
               <em>/mês · {formatarDinheiro(jaGasto)} já saiu no histórico</em>
@@ -447,14 +504,20 @@ export function Home() {
                   <button
                     type="button"
                     className={modoSerie === 'anual' ? 'ativo' : ''}
-                    onClick={() => setModoSerie('anual')}
+                    onClick={() => {
+                      setModoSerie('anual');
+                      setMesSelecionado(null);
+                    }}
                   >
                     Anual
                   </button>
                 </div>
               </div>
+              {modoSerie === 'mensal' && serieGrafico.some((p) => p.total > 0) && (
+                <p className="home-dica">Clique em uma barra para ver as contas daquele mês.</p>
+              )}
               {serieGrafico.some((p) => p.total > 0) ? (
-                <div className="home-grafico">
+                <div className={`home-grafico${modoSerie === 'mensal' ? ' clicavel' : ''}`}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={serieGrafico} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <XAxis
@@ -467,8 +530,8 @@ export function Home() {
                         tick={{ fill: '#8a8a8a', fontSize: 11 }}
                         axisLine={false}
                         tickLine={false}
-                        width={48}
-                        tickFormatter={(v) => `R$${Math.round(Number(v))}`}
+                        width={58}
+                        tickFormatter={(v) => rotuloEixoValor(Number(v))}
                       />
                       <Tooltip
                         formatter={(valor) => [formatarDinheiro(Number(valor)), 'Gasto']}
@@ -479,7 +542,19 @@ export function Home() {
                           color: '#f2f2f2',
                         }}
                       />
-                      <Bar dataKey="total" fill="#5a7d9a" radius={[2, 2, 0, 0]} />
+                      <Bar
+                        dataKey="total"
+                        fill="#5a7d9a"
+                        radius={[2, 2, 0, 0]}
+                        onClick={(_barra, indice) => selecionarMes(indice)}
+                      >
+                        {serieGrafico.map((ponto) => (
+                          <Cell
+                            key={ponto.chave}
+                            fill={ponto.chave === mesSelecionado ? '#8fb8d6' : '#5a7d9a'}
+                          />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -493,7 +568,7 @@ export function Home() {
             <article className="home-painel">
               <div className="home-painel-topo">
                 <h2>Próximos vencimentos</h2>
-                <button type="button" className="linkish" onClick={() => setFiltro('pagar')}>
+                <button type="button" className="linkish" onClick={() => irParaLista('proximos')}>
                   Ver todas
                 </button>
               </div>
@@ -528,6 +603,53 @@ export function Home() {
             </article>
           </section>
 
+          {modoSerie === 'mensal' && mesSelecionado && (
+            <section
+              className="home-painel home-mes-detalhe"
+              ref={detalheMesRef}
+              aria-label={`Contas em ${cabecalhoDoMes(mesSelecionado)}`}
+            >
+              <div className="home-painel-topo">
+                <h2>Contas em {cabecalhoDoMes(mesSelecionado)}</h2>
+                <button type="button" className="linkish" onClick={() => setMesSelecionado(null)}>
+                  Fechar
+                </button>
+              </div>
+              {contasDoMes.length === 0 ? (
+                <p className="home-vazio-painel">Nenhuma conta recorrente ativa neste mês.</p>
+              ) : (
+                <>
+                  <p className="home-mes-resumo">
+                    {contasDoMes.length} conta{contasDoMes.length === 1 ? '' : 's'} recorrente
+                    {contasDoMes.length === 1 ? '' : 's'} ·{' '}
+                    <strong>{formatarDinheiro(totalDoMes)}</strong> no mês
+                  </p>
+                  <ul className="home-proximos">
+                    {contasDoMes.map(({ conta, valor }) => {
+                      const ciclo = rotuloPeriodicidade(conta.periodicidade) ?? 'Mensal';
+                      const naoMensal = conta.periodicidade === 'bimestral' || conta.periodicidade === 'anual';
+                      return (
+                        <li key={conta.id}>
+                          <span className="home-prox-icone" aria-hidden="true">
+                            {iconeDaConta(conta.categoria, conta.nome, 15)}
+                          </span>
+                          <div className="home-prox-info">
+                            <strong>{nomeParaExibicao(conta.nome)}</strong>
+                            <span>
+                              {ciclo}
+                              {naoMensal ? ` · cobrança de ${formatarDinheiro(Number(conta.preco))}` : ''}
+                            </span>
+                          </div>
+                          <span className="home-prox-valor">{formatarDinheiro(valor)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+            </section>
+          )}
+
           {proximas30.length > 0 && (
             <aside className="home-alerta-faixa" role="status">
               <p>
@@ -539,44 +661,10 @@ export function Home() {
                   : ''}
                 . Mantenha as contas em dia.
               </p>
-              <button type="button" onClick={() => setFiltro('pagar')}>
+              <button type="button" onClick={() => irParaLista('proximos')}>
                 Ver detalhes
               </button>
             </aside>
-          )}
-
-          {drenos.length > 0 && (
-            <button
-              type="button"
-              className="drenos-atalho"
-              onClick={() => setModalDrenosAberto(true)}
-              aria-haspopup="dialog"
-            >
-              <span className="drenos-atalho-icone" aria-hidden="true">
-                <HiOutlineTrendingDown size={22} />
-              </span>
-              <span className="drenos-atalho-texto">
-                <strong>O que drena</strong>
-                <small>ranking e histórico por assinatura</small>
-              </span>
-              <span className="drenos-atalho-preview" aria-hidden="true">
-                {drenos.map((conta) => {
-                  const mensal = custoMensal(conta);
-                  const pct = gastos.porMes > 0 ? (mensal / gastos.porMes) * 100 : 0;
-                  return (
-                    <span key={conta.id} className="drenos-mini">
-                      <span className="drenos-mini-nome">{nomeParaExibicao(conta.nome)}</span>
-                      <span className="drenos-mini-barra">
-                        <i style={{ width: `${Math.max(pct, 8)}%` }} />
-                      </span>
-                      <span className="drenos-mini-pct">
-                        {formatarPercentual(mensal, gastos.porMes)}
-                      </span>
-                    </span>
-                  );
-                })}
-              </span>
-            </button>
           )}
         </div>
 
@@ -608,6 +696,15 @@ export function Home() {
                   {baixandoExtrato ? 'Baixando...' : 'Baixar extrato'}
                 </button>
               )}
+              {(conexao.conectado || totalGeradasLocalmente > 0) && (
+                <button
+                  type="button"
+                  className="pluggy-secundario"
+                  onClick={() => setNaoEntraramAberto(true)}
+                >
+                  Contas que ficaram de fora
+                </button>
+              )}
               {conexao.conectado && (
                 <button type="button" className="pluggy-secundario" onClick={desconectarBanco}>
                   Desconectar
@@ -616,6 +713,15 @@ export function Home() {
               {MODO_SANDBOX && (
                 <button type="button" className="pluggy-secundario" onClick={carregarCenariosTeste}>
                   Gerador local (não é Pluggy)
+                </button>
+              )}
+              {totalGeradasLocalmente > 0 && (
+                <button
+                  type="button"
+                  className="pluggy-secundario"
+                  onClick={() => setConfirmarLimpezaAberto(true)}
+                >
+                  Limpar contas geradas ({totalGeradasLocalmente})
                 </button>
               )}
             </>
@@ -682,7 +788,7 @@ export function Home() {
           </div>
         )}
 
-        <div className="lista-extrato">
+        <div className="lista-extrato" ref={listaRef}>
           <div className="lista-extrato-topo">
             <h2 className="lista-titulo">Contas por vencimento</h2>
             <label className="lista-busca">
@@ -702,6 +808,13 @@ export function Home() {
                 onClick={() => setFiltro('todos')}
               >
                 Todas
+              </button>
+              <button
+                type="button"
+                className={filtro === 'proximos' ? 'ativo' : ''}
+                onClick={() => setFiltro('proximos')}
+              >
+                Próximos 30 dias
               </button>
               <button
                 type="button"
@@ -791,18 +904,26 @@ export function Home() {
         onCancelar={limparFormulario}
       />
 
-      <ModalDrenos
-        aberto={modalDrenosAberto}
-        contas={listaContas}
-        gastoMensal={gastos.porMes}
-        totalHistorico={jaGasto}
-        onFechar={() => setModalDrenosAberto(false)}
-      />
-
       <ModalConfirmacao
         aberto={contaParaApagar !== null}
         aoConfirmar={confirmarRemocao}
         aoCancelar={() => setContaParaApagar(null)}
+      />
+
+      <ModalConfirmacao
+        aberto={confirmarLimpezaAberto}
+        titulo="Limpar contas geradas"
+        mensagem={`Apagar as ${totalGeradasLocalmente} contas criadas pelo gerador local? Contas manuais e as do banco conectado não são tocadas.`}
+        textoConfirmar="Sim, limpar"
+        aoConfirmar={confirmarLimpezaGeradas}
+        aoCancelar={() => setConfirmarLimpezaAberto(false)}
+      />
+
+      <ModalNaoEntraram
+        aberto={naoEntraramAberto}
+        aoFechar={() => setNaoEntraramAberto(false)}
+        temBanco={conexao.conectado}
+        temLocal={totalGeradasLocalmente > 0}
       />
     </div>
   );

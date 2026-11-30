@@ -39,3 +39,17 @@
 .btn-salvar-conta:hover {
   background-color: var(--marca-hover);
 }
+
+@media (max-width: 520px) {
+  .modal-box.modal-conta {
+    max-width: 100%;
+  }
+
+  .modal-conta-form label {
+    margin-top: 6px;
+  }
+
+  .modal-conta .modal-botoes {
+    margin-top: 16px;
+  }
+}

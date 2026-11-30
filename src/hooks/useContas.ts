@@ -126,6 +126,13 @@ export function useContas() {
     return resultado;
   }, [carregarContas, mostrarNotificacao]);
 
+  const limparContasGeradas = useCallback(async () => {
+    const resultado = await contaService.limparGeradasLocalmente();
+    await carregarContas();
+    mostrarNotificacao(resultado.mensagem, 4000);
+    return resultado;
+  }, [carregarContas, mostrarNotificacao]);
+
   const desconectarPluggy = useCallback(async () => {
     const status = await pluggyService.desconectar();
     setConexao(status);
@@ -147,6 +154,7 @@ export function useContas() {
     importarDaPluggy,
     sincronizarPluggy,
     importarSandbox,
+    limparContasGeradas,
     desconectarPluggy,
     mostrarNotificacao,
     tratarErro,

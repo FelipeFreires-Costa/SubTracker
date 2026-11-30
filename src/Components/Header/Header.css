@@ -1,99 +1,149 @@
+/* ───────── Barra superior (só no celular) ───────── */
+.topbar-mobile {
+  display: none;
+}
+
+/* ───────── Sidebar (desktop e tablet) ───────── */
 .app-sidebar {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 40;
   height: 100vh;
+  height: 100dvh;
   background-color: #0c0c0c;
   border-right: 1px solid var(--linha);
   display: flex;
   flex-direction: column;
   padding: 18px 12px;
-  overflow-y: auto;
   transition: width 0.2s ease;
 }
 
 .app-sidebar.aberta {
-  width: 230px;
+  width: var(--sidebar-aberta, 232px);
 }
 
 .app-sidebar.fechada {
-  width: 72px;
-}
-
-.sidebar-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 28px;
-}
-
-.app-sidebar.fechada .sidebar-topo {
-  flex-direction: column;
+  width: var(--sidebar-fechada, 76px);
 }
 
 .logo-area {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  height: 40px;
+  padding: 0 8px;
+  margin-bottom: 24px;
   min-width: 0;
 }
 
-.logo-area .logo-icone {
-  color: var(--agua);
-}
-
-.logo-area h1 {
-  font-size: 1.2rem;
-  color: var(--tinta);
-  margin: 0;
-}
-
-.btn-sidebar {
-  border: 1px solid var(--linha);
-  background: var(--folha-2);
-  color: var(--tinta);
-  width: 40px;
-  height: 40px;
+.logo-icone {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
   border-radius: var(--raio);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
+  display: grid;
+  place-items: center;
+  color: var(--agua);
+  background: color-mix(in srgb, var(--agua) 14%, transparent);
+}
+
+.logo-nome {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--tinta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-sidebar.fechada .logo-area {
   justify-content: center;
+  padding: 0;
+}
+
+.app-sidebar.fechada .logo-nome {
+  display: none;
+}
+
+/* Botão de recolher/expandir: aba redonda na borda da sidebar,
+   com seta que aponta para onde o menu vai. */
+.btn-sidebar {
+  position: absolute;
+  top: 26px;
+  right: -13px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: var(--folha-2);
+  color: var(--tinta-fraca);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+/* Área de toque maior do que o círculo visível. */
+.btn-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
 .btn-sidebar:hover {
-  border-color: #3a3a3a;
-  background: #1c1c1c;
+  color: var(--tinta);
+  border-color: var(--agua);
+  background: var(--marca);
+}
+
+.btn-sidebar:focus-visible {
+  outline: 2px solid var(--agua);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .btn-sidebar {
+    width: 32px;
+    height: 32px;
+    right: -16px;
+    top: 24px;
+  }
 }
 
 .nav-links {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   flex: 1;
 }
 
 .nav-links a {
+  position: relative;
   text-decoration: none;
   color: var(--tinta-fraca);
   font-weight: 600;
+  font-size: 0.95rem;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 14px;
+  padding: 0 14px;
   border-radius: var(--raio);
   min-height: 46px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.app-sidebar.fechada .nav-links a {
-  justify-content: center;
+.nav-links a svg {
+  flex-shrink: 0;
 }
 
-.nav-links a.active {
-  color: #f2f2f2;
-  background: var(--marca);
+.nav-rotulo {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-links a:hover {
@@ -101,97 +151,180 @@
   color: var(--tinta);
 }
 
-.user-area {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--linha);
+.nav-links a.active {
+  color: #f2f2f2;
+  background: var(--marca);
 }
 
-.github-link,
-.profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--tinta);
-  background: none;
-  border: none;
-  padding: 8px;
-  border-radius: var(--raio);
-  cursor: pointer;
-  text-align: left;
-  min-height: 44px;
+.nav-links a:focus-visible {
+  outline: 2px solid var(--agua);
+  outline-offset: -2px;
 }
 
-.profile-icone {
-  color: var(--tinta-fraca);
-}
-
-.app-sidebar.fechada .github-link,
-.app-sidebar.fechada .profile {
+.app-sidebar.fechada .nav-links a {
   justify-content: center;
+  padding: 0;
 }
 
-.github-link:hover,
-.profile:hover {
-  background: #1a1a1a;
+.app-sidebar.fechada .nav-rotulo {
+  display: none;
 }
 
-.profile span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* Dica com o nome da página quando o menu está recolhido. */
+@media (hover: hover) {
+  .app-sidebar.fechada .nav-links a:hover::after,
+  .app-sidebar.fechada .nav-links a:focus-visible::after {
+    content: attr(data-rotulo);
+    position: absolute;
+    left: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 10px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: #1a1a1a;
+    color: var(--tinta);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
 }
 
-.input-nome-editavel {
-  border: 1px solid var(--linha);
-  background: var(--folha);
-  color: var(--tinta);
-  border-radius: var(--raio);
-  padding: 8px;
-  width: 100%;
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .btn-sidebar,
+  .nav-links a {
+    transition: none;
+  }
 }
 
+/* ───────── Celular: barra de abas fixa embaixo, igual aos apps ───────── */
 @media (max-width: 768px) {
   :root {
     --sidebar-w: 0px;
   }
 
-  .app-sidebar {
-    position: sticky;
-    height: auto;
-    width: 100% !important;
-    flex-direction: row;
+  .topbar-mobile {
+    display: flex;
     align-items: center;
-    padding: 10px 12px;
-    border-right: none;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    height: calc(52px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0
+      max(16px, env(safe-area-inset-left, 0px));
+    background: rgba(12, 12, 12, 0.94);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--linha);
-    overflow-y: visible;
   }
 
-  .sidebar-topo {
-    margin-bottom: 0;
+  .topbar-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--raio);
+    display: grid;
+    place-items: center;
+    color: var(--agua);
+    background: color-mix(in srgb, var(--agua) 14%, transparent);
+  }
+
+  .topbar-nome {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--tinta);
+  }
+
+  .app-sidebar,
+  .app-sidebar.aberta,
+  .app-sidebar.fechada {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
     flex-direction: row;
+    padding: 0 max(6px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(6px, env(safe-area-inset-left, 0px));
+    border-right: none;
+    border-top: 1px solid var(--linha);
+    background: rgba(12, 12, 12, 0.96);
+    backdrop-filter: blur(12px);
+    transition: none;
   }
 
-  .nav-links {
-    flex-direction: row;
-    flex: 1;
-    justify-content: center;
-  }
-
-  .user-area {
-    flex-direction: row;
-    border-top: none;
-    padding-top: 0;
-  }
-
-  .logo-area h1,
-  .nav-links span,
-  .github-link span,
-  .profile span {
+  .logo-area,
+  .btn-sidebar {
     display: none;
+  }
+
+  .nav-links,
+  .app-sidebar.fechada .nav-links {
+    flex-direction: row;
+    gap: 0;
+    width: 100%;
+  }
+
+  .nav-links a,
+  .app-sidebar.fechada .nav-links a {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 2px;
+    min-height: 60px;
+    border-radius: 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: none;
+  }
+
+  .nav-links a:hover {
+    background: none;
+  }
+
+  .nav-links a svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nav-rotulo,
+  .app-sidebar.fechada .nav-rotulo {
+    display: block;
+    max-width: 100%;
+  }
+
+  .nav-links a.active {
+    background: none;
+    color: #fff;
+  }
+
+  .nav-links a.active svg {
+    color: var(--agua);
+  }
+
+  .nav-links a.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 28%;
+    right: 28%;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--agua);
+  }
+
+  .nav-links a::after {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-links a,
+  .app-sidebar.fechada .nav-links a {
+    font-size: 0.64rem;
   }
 }

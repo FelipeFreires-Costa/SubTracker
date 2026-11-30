@@ -1,8 +1,6 @@
-:root {
-  --grid-layout-contas: 1fr 1fr 1.2fr 120px 140px 80px;
-}
-
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -13,10 +11,12 @@ html {
   scrollbar-color: #2a2a2a var(--papel);
 }
 
+/* ───────── Estrutura geral ───────── */
 .app-wrapper {
   display: flex;
   flex-direction: row;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .app-main {
@@ -25,6 +25,9 @@ html {
   display: flex;
   flex-direction: column;
   margin-left: var(--sidebar-w);
+  /* clip (e não hidden) evita rolagem lateral sem quebrar position: sticky */
+  overflow-x: clip;
+  transition: margin-left 0.2s ease;
 }
 
 .home-content {
@@ -33,46 +36,26 @@ html {
   flex-direction: column;
 }
 
+/* Conteúdo centralizado e com largura máxima em telas grandes */
+.main-content,
+.relatorio-pagina,
+.fatura-pagina,
+.demo-pagina {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .main-content {
   flex: 1;
-  width: 100%;
   display: flex;
   flex-direction: column;
-  padding: 12px 28px 0;
-}
-
-.header-table{
-  background-color: var(--folha);
-  display: grid;
-  width: 100%;
-  max-width: 1000px;
-  min-height: 52px;
-  grid-template-columns: var(--grid-layout-contas);
-  justify-items: center;
-  gap: 20px;
-  align-items: center;
-  align-content: center;
-  justify-content: center;
-  padding: 16px 20px;
-  border-radius: var(--raio);
-  color: var(--tinta-fraca);
-  font-size: 0.95rem;
-  font-weight: 600;
-  border: 1px solid var(--linha);
-} 
-
-.header-table span:first-child {
-  justify-self: start;
-  text-align: left; 
-  padding-left: 5px;
-}
-
-.header-table span:last-child{
-  justify-self: center;
+  padding: 24px 28px 32px;
 }
 
 .home-cabecalho {
-  margin: 8px 0 12px;
+  margin: 0 0 16px;
 }
 
 .home-cabecalho h1 {
@@ -89,169 +72,7 @@ html {
   line-height: 1.45;
 }
 
-.tcc-clareza {
-  margin: 12px 0 0;
-  max-width: 46rem;
-  padding: 10px 14px;
-  border: 1px solid var(--linha);
-  border-left: 3px solid var(--agua);
-  border-radius: var(--raio);
-  background: color-mix(in srgb, var(--agua) 10%, transparent);
-}
-
-.tcc-clareza p {
-  margin: 0;
-  color: var(--tinta-fraca);
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-
-.tcc-clareza strong {
-  color: var(--tinta);
-}
-
-.tcc-clareza em {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--tinta);
-}
-
-.tcc-clareza-lista {
-  list-style: disc;
-  margin: 8px 0 12px 1.1rem;
-  padding: 0;
-  color: var(--tinta-fraca);
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-.tcc-clareza-lista li {
-  margin: 4px 0;
-}
-
-.card-resumo-nota {
-  margin: 0;
-  color: var(--tinta-fraca);
-  font-size: 0.82rem;
-  line-height: 1.3;
-}
-
-.card-resumo-rotulo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.drenos-atalho {
-  width: 100%;
-  margin: 14px 0 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--folha);
-  color: var(--tinta);
-  cursor: pointer;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 14px;
-  align-items: center;
-  text-align: left;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.drenos-atalho:hover {
-  border-color: color-mix(in srgb, var(--alerta) 55%, var(--linha));
-  transform: translateY(-1px);
-}
-
-.drenos-atalho-icone {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--raio);
-  display: grid;
-  place-items: center;
-  line-height: 0;
-  background: color-mix(in srgb, var(--alerta) 16%, transparent);
-  color: var(--alerta);
-  flex-shrink: 0;
-}
-
-.drenos-atalho-icone svg {
-  display: block;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-}
-
-.drenos-atalho-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.drenos-atalho-texto strong {
-  font-size: 1.05rem;
-}
-
-.drenos-atalho-texto small {
-  color: var(--tinta-fraca);
-  font-size: 0.84rem;
-}
-
-.drenos-atalho-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.drenos-mini {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(48px, 1.2fr) auto;
-  gap: 8px;
-  align-items: center;
-  font-size: 0.78rem;
-}
-
-.drenos-mini-nome {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--tinta-fraca);
-}
-
-.drenos-mini-barra {
-  height: 6px;
-  border-radius: 999px;
-  background: #222;
-  overflow: hidden;
-}
-
-.drenos-mini-barra > i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--alerta);
-}
-
-.drenos-mini-pct {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  min-width: 2.6rem;
-  text-align: right;
-}
-
-@media (max-width: 700px) {
-  .drenos-atalho {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .drenos-atalho-preview {
-    grid-column: 1 / -1;
-  }
-}
-
+/* ───────── Ações e avisos ───────── */
 .acoes-contas {
   width: 100%;
   margin: 16px 0;
@@ -344,6 +165,18 @@ html {
   margin-bottom: 12px;
 }
 
+.pluggy-widget {
+  height: 600px;
+  max-height: 80dvh;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  position: relative;
+  z-index: 1;
+}
+
 .btn-nova-conta {
   padding: 12px 20px;
   min-height: 48px;
@@ -360,38 +193,7 @@ html {
   background-color: var(--marca-hover);
 }
 
-.form{
-display: flex;
-    align-items: flex-end;
-    gap: 20px;
-    width: 90%;
-    max-width: 1000px;
-    margin-left: auto;
-    margin-right: auto;
-    justify-content: space-between;
-    margin-top: 40px;
-    margin-bottom: 40px;
-}
-
-.card-span{
-  display: flex;
-  flex-direction: column;
-}
-
-.card-span label{
-    color: var(--tinta-fraca);
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-
-.card-btn{
-  display: flex;
-  flex-direction: row;
-}
-
-
-
+/* ───────── Campos ───────── */
 input[type="text"],
 input[type="number"],
 input[type="date"],
@@ -412,254 +214,23 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-.pluggy-box {
-  width: 100%;
-  margin: 0 0 24px;
-  padding: 22px 24px;
-  background: var(--folha);
-  border-radius: var(--raio);
-  border: 1px solid var(--linha);
-  text-align: left;
-}
-
-.pluggy-box h2 {
-  margin: 0 0 6px;
-  font-size: 1.2rem;
-  color: var(--tinta);
-}
-
-.pluggy-box p {
-  margin: 0 0 16px;
-  color: var(--tinta-fraca);
-  font-size: 1.05rem;
-  line-height: 1.45;
-}
-
-.pluggy-sync {
-  margin-top: -8px !important;
-  font-size: 0.95rem !important;
-}
-
-.pluggy-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.pluggy-box button {
-  padding: 12px 22px;
-  min-height: 48px;
-  font-size: 1.05rem;
-  font-weight: 600;
-  cursor: pointer;
-  background: var(--marca);
-  color: #f2f2f2;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-}
-
-.pluggy-box button.pluggy-secundario {
-  background: transparent;
-  color: var(--tinta-fraca);
-  border: 1px solid var(--linha);
-  box-shadow: none;
-}
-
-.pluggy-widget {
-  height: 600px;
-  width: 100%;
-  max-width: 400px;
-  margin: 0 auto 16px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  position: relative;
-  z-index: 1;
-}
-
-.form button{
-  padding: 12px 16px;
-  min-height: 48px;
-  border-radius: var(--raio);
-  background-color: var(--agua);
-  color: white;
-  font-weight: 700;
-  font-size: 1rem;
-  border: solid 2px var(--agua);
-  transition: 0.2s ease;
-  cursor: pointer;
-}
-
-.form button:hover{
-  background-color: var(--agua-escura);
-  border-color: var(--agua-escura);
-}
-
-.form .salvar-btn {
-  background-color: #2a9d8f;
-  border-color: #2a9d8f;
-}
-
-.form .cancelar-btn {
-  background-color: #6b7280;
-  border-color: #6b7280;
-}
-
-
-.resumo-cards {
-  margin-top: 16px;
-  display: flex;
-  gap: 16px;
-  width: 100%;
-}
-
-@media (max-width: 768px) {
-  .dashboard-resume {
-    flex-direction: column;
+/* Telas de toque (tablet e celular): alvos de pelo menos 40px */
+@media (pointer: coarse) {
+  .app-main button,
+  .app-main summary {
+    min-height: 40px;
   }
 }
 
-.card-resumo {
-  background: var(--folha);
-  flex: 1;
-  padding: 18px 20px;
-  border-radius: var(--raio);
-  border: 1px solid var(--linha);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.card-resumo.total { border-left: 3px solid var(--agua); }
-.card-resumo.divida { border-left: 3px solid var(--alerta); }
-.card-resumo.alivio { border-left: 3px solid var(--ok); }
-
-.card-resumo span {
-  color: var(--tinta-fraca);
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.card-resumo h2 {
-  color: var(--tinta);
-  font-size: 1.45rem;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-h2.valor-total { color: var(--tinta); }
-
-h2.valor-divida{
-  color: var(--alerta);
-}
-h2.valor-pago { color: var(--ok); } 
-
-.card-head{
-  display: flex;
-  justify-content: space-between;
-}
-
-.app-footer {
-  width: 100%;
-  background-color: var(--folha);
-  border-top: 1px solid var(--linha);
-  padding: 25px 40px;
-  margin-top: 40px;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  justify-content: center;
-  justify-items: center;
-  align-items: center;
-  font-size: 0.9rem;
-  color: var(--tinta-fraca);
-}
-
-.app-footer div:last-child{
-  justify-self: end;
-  vertical-align: bottom;
-}
-
-.app-footer div:first-child{
-  justify-self: start;
-}
-
-.footer-content {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.footer-content strong {
-  color: var(--tinta);
-}
-.footer-content span {
-  font-size: 0.8rem;
-}
-
-.footer-center {
-  display: flex;
-  align-items: center;
-}
-
-.footer-socials {
-  display: flex;
-  gap: 15px;
-}
-
-.footer-socials a {
-  color: var(--tinta-fraca);
-  transition: all 0.2s;
-  vertical-align: bottom;
-  display: flex;
-}
-
-
-.footer-socials a:hover {
-  color: var(--tinta);
-}
-
-
+/* ───────── Tablet ───────── */
 @media (max-width: 1024px) {
-  
-  :root {
-    --grid-layout-contas: 1.5fr 0.9fr 1.1fr 90px 100px 80px;
-  }
-
-  .container {
-    width: 95%;
-    padding: 0 10px;
-  }
-
-
-  .header-table, 
-  .infos {
-    font-size: 0.85rem; 
-    gap: 8px;
-    padding: 15px 10px;
-  }
-
-  .infos h3 {
-    font-size: 0.95rem;
-  }
-
-  .detalhes p {
-    font-size: 0.7rem;
-    padding: 2px 6px;
-  }
-  
-
-  .pagar {
-    font-size: 0.8rem;
-    padding: 2px;
-  }
-    .detalhes {
-    font-size: 10px;
+  .main-content {
+    padding: 20px 20px 28px;
   }
 }
 
-
+/* ───────── Celular ───────── */
 @media (max-width: 768px) {
-
   html {
     overflow-y: auto;
   }
@@ -670,135 +241,52 @@ h2.valor-pago { color: var(--ok); }
 
   .app-main {
     margin-left: 0;
+    transition: none;
+    /* espaço para a barra de abas fixa embaixo */
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
   .main-content {
-    padding: 8px 14px 0;
+    padding: 16px 16px 24px;
   }
 
+  .home-cabecalho {
+    margin-bottom: 14px;
+  }
 
-  .resumo-cards {
-    flex-direction: column;
-    gap: 10px;
-    display: flex;
+  .home-cabecalho h1 {
+    font-size: 1.45rem;
+  }
+
+  .home-cabecalho p {
+    font-size: 0.95rem;
+  }
+
+  .acoes-contas {
+    gap: 8px;
+  }
+
+  .acoes-contas button {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+
+  .acoes-contas .btn-nova-conta {
+    flex: 1 1 100%;
+  }
+
+  .acao-nota {
     width: 100%;
-    align-items: stretch;
-  }
-  .card{
-    height: 100%;
+    margin-left: 0;
+    font-size: 0.82rem;
   }
 
-  .card-resumo {
-    width: 100%;
-    padding: 15px;
+  .aviso-sync-acoes button {
+    flex: 1 1 100%;
   }
 
-  .form {
-    flex-direction: column;
-    gap: 10px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    padding: 15px;
-    margin: 10px;
-    height: 100%;
-    width: 100%;
+  .pluggy-widget {
+    max-width: 100%;
+    max-height: 75dvh;
   }
-  
-  .form input, .form button {
-    width: 100%;
-    height: 42px;
-  }
-
-  .header-table { display: none; }
-
-
-.infos {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-template-areas:
-  "nome nome"
-  "preco data"
-  "status pagar"
-  "acoes acoes";
-  gap: 8px;
-  justify-items: start;
-  padding: 10px 15px 10px 15px;
-  margin: 5px 10px 5px 10px;
-  width: 95%;
-
 }
-
-.infos h3 {
-  grid-area: nome;
-  font-size: 1.1rem;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 5px;
-  margin-bottom: 5px;
-}
-
-.infos .preco {
-  grid-area: preco;
-  text-align: start;
-  font-size: 0.9rem;
-}
-
-.infos p:not(.preco) {
-  grid-area: data;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  grid-column: 3;
-  grid-row: 2;
-}
-
-.infos .detalhes {
-  display: flex;
-  justify-items: start;
-  grid-area: status;
-  justify-self: center;
-  min-height: 24px;
-  grid-column: 2;
-  grid-row: 2;
-}
-
-.detalhes p{
-  padding: 4px;
-  font-size: 11px;
-}
-
-
-.infos .vencimento{
-  display: flex;
-  justify-items: start;
-  grid-area: status;
-  justify-self: center;
-
-}
-
-.infos .pagar {
-  width: 100%;
-  justify-content: center;
-  grid-column: 1 / span 2;
-  grid-row: 3;
-}
-
-.infos .acoes-btn {
-  grid-area: acoes;
-  display: flex;
-  justify-content: space-between;
-  border-top: 1px solid #f9f9f9;
-}
-
-.infos .acoes-menu {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  grid-column: 3;
-  margin: auto; 
-  grid-row: 3;
-}
-
-}
-

@@ -1,5 +1,6 @@
 export type Periodicidade = 'mensal' | 'bimestral' | 'anual' | 'indefinida';
-export type OrigemConta = 'manual' | 'pluggy';
+/** manual: digitada; pluggy: veio de um banco conectado; local: gerada pelo gerador local (não é Pluggy). */
+export type OrigemConta = 'manual' | 'pluggy' | 'local';
 export type SituacaoConta = 'ativa' | 'pendente' | 'encerrada';
 
 export interface Conta {

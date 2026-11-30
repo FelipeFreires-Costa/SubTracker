@@ -4,6 +4,7 @@ import ConexaoRepository from '../repositories/conexao.repository';
 import PluggyService, { resumirAnalise, type AnaliseRecorrencia } from './pluggy.service';
 import { formatarNomeServico, inferirCategoria, normalizarNome } from '../utils/categoria.mapper';
 import { hojeIso } from '../utils/heuristica.recorrencia';
+import { resumirNaoEntraram } from '../utils/nao-entraram';
 import { extratoSandbox, CENARIOS_SANDBOX_CONTAS } from '../sandbox/cenarios.sandbox';
 import { AppError } from '../utils/validation';
 import type { Conta } from '../types/conta.types';
@@ -55,7 +56,19 @@ function pagoAposSincronizar(existente: Conta, ultimaCobranca: string, proximaCo
   return mesmoCiclo ? existente.pago || pagoDetectado : pagoDetectado;
 }
 
-async function persistirAnaliseNoExecutor(analise: AnaliseRecorrencia, executor: DbExecutor) {
+type OrigemAutomatica = 'pluggy' | 'local';
+
+/**
+ * Salva a análise como contas da origem informada. Cada origem só mexe nas próprias contas:
+ * - manual nunca é alterada;
+ * - o gerador local não sobrescreve contas reais (pluggy);
+ * - uma conexão real substitui a conta gerada localmente de mesmo nome.
+ */
+async function persistirAnaliseNoExecutor(
+  analise: AnaliseRecorrencia,
+  executor: DbExecutor,
+  origem: OrigemAutomatica = 'pluggy',
+) {
   const contasExistentes = await ContaRepository.listar(executor);
   const porNome = new Map(contasExistentes.map((conta) => [normalizarNome(conta.nome), conta]));
 
@@ -74,11 +87,20 @@ async function persistirAnaliseNoExecutor(analise: AnaliseRecorrencia, executor:
   for (const assinatura of analise.recorrentes) {
     const nome = formatarNomeServico(assinatura.nome);
     const chaves = chavesDaAssinatura(nome, assinatura.chave);
-    const existente = localizarExistente(porNome, chaves);
+    let existente = localizarExistente(porNome, chaves);
 
-    if (existente && existente.origem !== 'pluggy') {
-      ignoradas += 1;
-      continue;
+    if (existente && existente.origem !== origem) {
+      const substituivel = origem === 'pluggy' && existente.origem === 'local';
+      if (!substituivel) {
+        ignoradas += 1;
+        continue;
+      }
+
+      await ContaRepository.remover(existente.id, executor);
+      for (const [chaveExistente, conta] of porNome) {
+        if (conta.id === existente.id) porNome.delete(chaveExistente);
+      }
+      existente = undefined;
     }
 
     if (existente) {
@@ -122,7 +144,7 @@ async function persistirAnaliseNoExecutor(analise: AnaliseRecorrencia, executor:
         recorrente: true,
         periodicidade: assinatura.periodicidade,
         proximaCobranca: assinatura.proximaCobranca,
-        origem: 'pluggy',
+        origem,
         parcelaAtual: null,
         parcelaTotal: null,
         ocorrencias: assinatura.ocorrencias,
@@ -144,7 +166,7 @@ async function persistirAnaliseNoExecutor(analise: AnaliseRecorrencia, executor:
     const idsCanonico = new Set([...importadas, ...atualizadas].map((conta) => conta.id));
 
     for (const conta of atuais) {
-      if (conta.origem !== 'pluggy') continue;
+      if (conta.origem !== origem) continue;
 
       const chaveConta = normalizarNome(conta.nome);
       const detectada = [...chavesDetectadas].some((chave) => chavesEquivalentes(chave, chaveConta));
@@ -191,8 +213,8 @@ async function persistirAnaliseNoExecutor(analise: AnaliseRecorrencia, executor:
   };
 }
 
-async function persistirAnalise(analise: AnaliseRecorrencia) {
-  return db.withTransaction((client) => persistirAnaliseNoExecutor(analise, client));
+async function persistirAnalise(analise: AnaliseRecorrencia, origem: OrigemAutomatica) {
+  return db.withTransaction((client) => persistirAnaliseNoExecutor(analise, client, origem));
 }
 
 const ImportacaoService = {
@@ -230,7 +252,39 @@ const ImportacaoService = {
   async importarSandbox() {
     const hoje = hojeIso();
     const analise = resumirAnalise(extratoSandbox(hoje), CENARIOS_SANDBOX_CONTAS, 'SANDBOX', hoje);
-    return persistirAnalise(analise);
+    return persistirAnalise(analise, 'local');
+  },
+
+  /** Apaga só as contas geradas localmente. Contas manuais e de banco conectado não são tocadas. */
+  async limparContasLocais() {
+    const removidas = await ContaRepository.removerPorOrigem('local');
+    return {
+      mensagem:
+        removidas === 0
+          ? 'Não havia contas geradas localmente.'
+          : `${removidas} ${removidas === 1 ? 'conta gerada localmente foi removida' : 'contas geradas localmente foram removidas'}.`,
+      totalRemovidas: removidas,
+    };
+  },
+
+  /**
+   * Lançamentos do banco que a heurística não colocou na lista (e por quê).
+   * Calculado na hora a partir do extrato; nada disso é salvo.
+   */
+  async contasQueNaoEntraram(fonte: 'banco' | 'local' = 'banco') {
+    if (fonte === 'local') {
+      // Mesmo extrato do gerador local, sem conexão e sem persistir nada.
+      return resumirNaoEntraram(extratoSandbox(hojeIso()));
+    }
+
+    const conexao = await ConexaoRepository.obter();
+
+    if (!conexao) {
+      throw new AppError('Nenhum banco conectado. Conecte na tela Contas.', 400);
+    }
+
+    const { transacoes } = await PluggyService.listarTransacoes(conexao.itemId);
+    return resumirNaoEntraram(transacoes);
   },
 
   async sincronizarSalva() {

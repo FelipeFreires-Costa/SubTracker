@@ -28,6 +28,9 @@
 
 html {
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -42,7 +45,23 @@ select {
   font-size: 1rem;
 }
 
+button,
+a,
+label,
+select {
+  touch-action: manipulation;
+}
+
 option {
   background: var(--folha);
   color: var(--tinta);
+}
+
+/* iOS dá zoom automático em campos com fonte menor que 16px */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
 }

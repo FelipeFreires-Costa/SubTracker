@@ -5,9 +5,19 @@ interface ModalProps{
   aberto: boolean
   aoConfirmar: () => void
   aoCancelar: () => void
+  titulo?: string
+  mensagem?: string
+  textoConfirmar?: string
 }
 
-export function ModalConfirmacao({ aberto, aoConfirmar, aoCancelar}: ModalProps){
+export function ModalConfirmacao({
+  aberto,
+  aoConfirmar,
+  aoCancelar,
+  titulo = 'Excluir Conta',
+  mensagem = 'Quer apagar esta conta? Depois não dá para recuperar.',
+  textoConfirmar = 'Sim, Excluir',
+}: ModalProps){
   const cancelarRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -37,15 +47,15 @@ export function ModalConfirmacao({ aberto, aoConfirmar, aoCancelar}: ModalProps)
         aria-labelledby='modal-confirmacao-titulo'
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id='modal-confirmacao-titulo'>Excluir Conta</h2>
-        <p>Quer apagar esta conta? Depois não dá para recuperar.</p>
+        <h2 id='modal-confirmacao-titulo'>{titulo}</h2>
+        <p>{mensagem}</p>
         <div className='modal-botoes'>
           <button ref={cancelarRef} className='btn-cancelar' type='button' onClick={aoCancelar}>
             Cancelar
           </button>
           
           <button className='btn-excluir' type='button' onClick={aoConfirmar}>
-            Sim, Excluir
+            {textoConfirmar}
           </button>
         </div>
       </div>

@@ -132,6 +132,38 @@
   width: 100%;
 }
 
+.home-grafico.clicavel .recharts-bar-rectangle {
+  cursor: pointer;
+}
+
+.home-dica {
+  margin: -6px 0 10px;
+  color: var(--tinta-fraca);
+  font-size: 0.8rem;
+}
+
+.home-content .lista-extrato {
+  scroll-margin-top: 16px;
+}
+
+.home-mes-detalhe {
+  min-height: 0;
+}
+
+.home-mes-resumo {
+  margin: 0 0 8px;
+  color: var(--tinta-fraca);
+  font-size: 0.88rem;
+}
+
+.home-mes-resumo strong {
+  color: var(--tinta);
+}
+
+.home-mes-detalhe .home-proximos {
+  max-height: 340px;
+}
+
 .home-proximos {
   list-style: none;
   margin: 0;
@@ -245,11 +277,87 @@
 }
 
 @media (max-width: 980px) {
-  .home-kpi-grid {
-    grid-template-columns: 1fr;
+  .home-painel-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── Celular ───────── */
+@media (max-width: 768px) {
+  .home-dashboard {
+    gap: 12px;
   }
 
-  .home-painel-grade {
-    grid-template-columns: 1fr;
+  .home-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* o total ocupa a linha toda; os outros dois ficam lado a lado */
+  .home-kpi.destaque {
+    grid-column: 1 / -1;
+  }
+
+  .home-kpi {
+    min-height: 0;
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .home-kpi strong {
+    font-size: 1.3rem;
+  }
+
+  .home-painel {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .home-painel-topo {
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .home-modo-serie button {
+    min-height: 36px;
+    padding: 6px 14px;
+  }
+
+  .home-painel-topo a,
+  .home-painel-topo button.linkish {
+    min-height: 36px;
+    padding: 0 4px;
+  }
+
+  .home-grafico {
+    min-height: 220px;
+    height: 220px;
+    flex: none;
+  }
+
+  .home-proximos li {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .home-alerta-faixa {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .home-alerta-faixa button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* a barra de topo fixa não pode cobrir o destino da rolagem */
+  .home-content .lista-extrato {
+    scroll-margin-top: calc(68px + env(safe-area-inset-top, 0px));
+  }
+
+  .home-mes-detalhe {
+    scroll-margin-top: calc(68px + env(safe-area-inset-top, 0px));
   }
 }

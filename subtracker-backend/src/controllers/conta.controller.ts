@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import ContaService from '../services/conta.service';
+import ImportacaoService from '../services/importacao.service';
 
 const ContaController = {
   async listar(_req: Request, res: Response, next: NextFunction) {
@@ -33,6 +34,16 @@ const ContaController = {
     try {
       const conta = await ContaService.atualizarStatus(req.params.id, req.body);
       res.json(conta);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** Limpa só as contas geradas localmente (origem "local"). */
+  async removerLocais(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const resultado = await ImportacaoService.limparContasLocais();
+      res.json(resultado);
     } catch (error) {
       next(error);
     }

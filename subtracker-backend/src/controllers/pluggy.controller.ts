@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import PluggyService from '../services/pluggy.service';
 import ImportacaoService from '../services/importacao.service';
 import { hojeIso } from '../utils/heuristica.recorrencia';
+import { sandboxApiAtiva } from '../utils/ambiente';
 
 function obterItemId(params: Request['params']): string | null {
   const itemId = params.itemId;
@@ -73,6 +74,22 @@ const PluggyController = {
       const mesChave = /^\d{4}-\d{2}$/.test(mesBruto) ? mesBruto : null;
       const fatura = await ImportacaoService.faturaMesAtual(mesChave);
       res.json(fatura);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async contasQueNaoEntraram(req: Request, res: Response, next: NextFunction) {
+    try {
+      const pedidoLocal = req.query.origem === 'local';
+      if (pedidoLocal && !sandboxApiAtiva()) {
+        res.status(404).json({ erro: 'Gerador local desativado neste ambiente.' });
+        return;
+      }
+
+      const relatorio = await ImportacaoService.contasQueNaoEntraram(pedidoLocal ? 'local' : 'banco');
+      res.set('Cache-Control', 'no-store');
+      res.json(relatorio);
     } catch (error) {
       next(error);
     }

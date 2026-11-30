@@ -88,6 +88,8 @@ const CATEGORIAS_PT: Record<string, string> = {
   transfer: 'Transferência',
   transfers: 'Transferência',
   electricity: 'Energia',
+  water: 'Água',
+  gas: 'Gás',
   telecommunications: 'Telecomunicações',
   telecom: 'Telecomunicações',
   sports: 'Esportes',
@@ -242,12 +244,6 @@ export function totalJaGasto(contas: Conta[], hoje = hojeIso()) {
   return contas.reduce((soma, conta) => soma + historicoGasto(conta, hoje).total, 0);
 }
 
-export function maioresDrenos(contas: Conta[], limite = 5) {
-  return [...contas]
-    .sort((a, b) => custoMensal(b) - custoMensal(a))
-    .slice(0, limite);
-}
-
 export function formatarMesAno(iso: string) {
   const data = parseIsoLocal(iso);
   const rotulo = data.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
@@ -355,6 +351,27 @@ export function formatarDiaMes(iso: string) {
   return texto.replace('.', '');
 }
 
+function ultimoDiaDaChave(chave: string) {
+  const [ano, mes] = chave.split('-').map(Number);
+  const ultimo = new Date(ano || 1970, mes || 1, 0).getDate();
+  return `${chave}-${String(ultimo).padStart(2, '0')}`;
+}
+
+/** Regra única do gráfico: a conta pesa no mês se a primeira cobrança é desse mês ou anterior. */
+function contaPesaNoMes(conta: Pick<Conta, 'primeiraCobranca' | 'data'>, fimMes: string) {
+  const desde = conta.primeiraCobranca || conta.data;
+  return Boolean(desde) && desde <= fimMes;
+}
+
+/** Contas que formam a barra de um mês do gráfico (chave "AAAA-MM"), com o peso mensal de cada uma. */
+export function contasNoMes(contas: Conta[], chave: string) {
+  const fimMes = ultimoDiaDaChave(chave);
+  return contas
+    .filter((conta) => contaPesaNoMes(conta, fimMes))
+    .map((conta) => ({ conta, valor: custoMensal(conta) }))
+    .sort((a, b) => b.valor - a.valor);
+}
+
 /**
  * Série dos últimos N meses: custo mensal equivalente das contas já ativas
  * naquele mês (desde primeira cobrança / data). Útil para visão do usuário.
@@ -368,11 +385,10 @@ export function serieGastoMensal(contas: Conta[], quantidade = 12, hoje = hojeIs
     const ano = ref.getFullYear();
     const mes = ref.getMonth() + 1;
     const chave = `${ano}-${String(mes).padStart(2, '0')}`;
-    const fimMes = `${chave}-${String(new Date(ano, mes, 0).getDate()).padStart(2, '0')}`;
+    const fimMes = ultimoDiaDaChave(chave);
 
     const total = contas.reduce((soma, conta) => {
-      const desde = conta.primeiraCobranca || conta.data;
-      if (!desde || desde > fimMes) return soma;
+      if (!contaPesaNoMes(conta, fimMes)) return soma;
       return soma + custoMensal(conta);
     }, 0);
 

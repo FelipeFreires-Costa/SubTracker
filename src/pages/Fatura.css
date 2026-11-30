@@ -1,6 +1,5 @@
 .fatura-pagina {
-  width: auto;
-  margin: 24px 28px 48px;
+  padding: 24px 28px 48px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -407,18 +406,18 @@
 @media (max-width: 900px) {
   .fatura-hero-meta,
   .fatura-stats {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
   .fatura-pagina {
-    margin: 16px;
+    padding: 16px 16px 32px;
   }
 
   .fatura-hero-meta,
   .fatura-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .fatura-item {
@@ -428,5 +427,93 @@
   .fatura-item-valor {
     grid-column: 2;
     justify-self: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .fatura-cabecalho h1 {
+    font-size: 1.45rem;
+  }
+
+  .fatura-cabecalho p {
+    font-size: 0.95rem;
+  }
+
+  /* abas dos meses encostam na borda da tela ao rolar */
+  .fatura-meses {
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .fatura-meses::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fatura-mes-aba {
+    min-height: 56px;
+    scroll-snap-align: start;
+  }
+
+  .fatura-hero {
+    padding: 18px 16px 16px;
+  }
+
+  .fatura-hero-meta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .fatura-hero-meta strong {
+    font-size: 0.86rem;
+  }
+
+  .fatura-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .fatura-stat {
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .fatura-stat.destaque {
+    grid-column: 1 / -1;
+  }
+
+  .fatura-painel {
+    padding: 14px;
+  }
+
+  .fatura-filtros input {
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .fatura-chip {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  .fatura-item {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .fatura-item-valor {
+    grid-column: auto;
+    justify-self: end;
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .fatura-hero-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

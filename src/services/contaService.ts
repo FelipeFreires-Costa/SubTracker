@@ -2,6 +2,7 @@ import type {
   AtualizarContaPayload,
   Conta,
   CriarContaPayload,
+  LimparLocaisResponse,
 } from '../types/Conta';
 import { apiRequest } from './apiClient';
 
@@ -33,6 +34,13 @@ export const contaService = {
 
   remover(id: number): Promise<void> {
     return apiRequest<void>(`/contas/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  /** Apaga só as contas geradas localmente; manuais e de banco conectado ficam. */
+  limparGeradasLocalmente(): Promise<LimparLocaisResponse> {
+    return apiRequest<LimparLocaisResponse>('/contas/locais', {
       method: 'DELETE',
     });
   },

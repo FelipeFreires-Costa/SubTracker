@@ -87,3 +87,35 @@
     transform: translateY(0);
   }
 }
+@media (max-width: 520px) {
+  .modal-overlay {
+    align-items: flex-end;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    border-radius: 14px 14px 0 0;
+    border-bottom: none;
+  }
+
+  .modal-box h2 {
+    font-size: 1.25rem;
+  }
+
+  .modal-box p {
+    margin-bottom: 18px;
+  }
+
+  .modal-botoes {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .modal-botoes button {
+    width: 100%;
+  }
+}

@@ -3,7 +3,13 @@ import path from 'path';
 import type { Request, Response } from 'express';
 import { avaliarHeuristica } from '../avaliacao/avaliar.heuristica';
 import { avaliarConjuntoTeste } from '../avaliacao/avaliar.teste';
-import { executarDemo, obterDatasetDemo } from '../demo-academica/servico.demo';
+import {
+  EntradaDemoInvalida,
+  executarDemo,
+  gerarDatasetAleatorio,
+  lerPerfis,
+  lerSemente,
+} from '../demo-academica/servico.demo';
 import { avaliacaoApiAtiva } from '../utils/ambiente';
 
 const SEMENTE_OFICIAL = 2027;
@@ -151,14 +157,37 @@ function metricasOficiais() {
 }
 
 const DemoAcademicaController = {
-  dataset(_req: Request, res: Response) {
+  /** Gera um conjunto novo e aleatório a cada chamada (nova semente). */
+  gerar(req: Request, res: Response) {
     if (recusarSeDesligado(res)) return;
-    res.json(obterDatasetDemo());
+    try {
+      const perfis = lerPerfis(req.body?.perfis);
+      res.set('Cache-Control', 'no-store');
+      res.json(gerarDatasetAleatorio(perfis));
+    } catch (erro) {
+      if (erro instanceof EntradaDemoInvalida) {
+        res.status(400).json({ erro: erro.message });
+        return;
+      }
+      throw erro;
+    }
   },
 
-  executar(_req: Request, res: Response) {
+  /** Executa a heurística no conjunto da semente informada (ou num novo, se não vier semente). */
+  executar(req: Request, res: Response) {
     if (recusarSeDesligado(res)) return;
-    res.json(executarDemo());
+    try {
+      const perfis = lerPerfis(req.body?.perfis);
+      const semente = lerSemente(req.body?.semente);
+      res.set('Cache-Control', 'no-store');
+      res.json(executarDemo(semente, perfis));
+    } catch (erro) {
+      if (erro instanceof EntradaDemoInvalida) {
+        res.status(400).json({ erro: erro.message });
+        return;
+      }
+      throw erro;
+    }
   },
 
   metricas(_req: Request, res: Response) {

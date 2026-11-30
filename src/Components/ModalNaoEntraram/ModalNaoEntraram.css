@@ -1,0 +1,228 @@
+.modal-box.modal-nao-entraram {
+  max-width: 640px;
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.modal-nao-entraram h2 {
+  margin-bottom: 6px;
+}
+
+.modal-nao-entraram .nao-entraram-intro {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+}
+
+.nao-entraram-fonte {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--folha-2);
+}
+
+.nao-entraram-fonte button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: calc(var(--raio) - 2px);
+  background: transparent;
+  color: var(--tinta-fraca);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nao-entraram-fonte button.ativo {
+  background: var(--marca);
+  color: var(--tinta);
+}
+
+.nao-entraram-estado {
+  margin: 8px 0 18px;
+  padding: 14px;
+  border: 1px dashed var(--linha);
+  border-radius: var(--raio);
+  color: var(--tinta-fraca);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.nao-entraram-estado.erro {
+  color: #e07a70;
+  border-color: color-mix(in srgb, var(--alerta) 45%, var(--linha));
+}
+
+.nao-entraram-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 12px;
+  color: var(--tinta-fraca);
+  font-size: 0.85rem;
+}
+
+.nao-entraram-resumo strong {
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.nao-entraram-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.nao-entraram-busca {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--folha-2);
+  color: var(--tinta-fraca);
+}
+
+.nao-entraram-busca input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+}
+
+.nao-entraram-opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  color: var(--tinta-fraca);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.nao-entraram-opcao input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--agua);
+}
+
+.nao-entraram-lista {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.nao-entraram-lista li {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.nao-entraram-lista li:last-child {
+  border-bottom: 0;
+}
+
+.nao-entraram-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nao-entraram-topo strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tinta);
+}
+
+.nao-entraram-motivo {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  color: var(--tinta-fraca);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.nao-entraram-motivo.encerrada {
+  color: #c9a45c;
+  border-color: color-mix(in srgb, #c9a45c 40%, var(--linha));
+}
+
+.nao-entraram-motivo.valor_variavel,
+.nao-entraram-motivo.sem_ciclo {
+  color: var(--agua);
+  border-color: color-mix(in srgb, var(--agua) 40%, var(--linha));
+}
+
+.modal-nao-entraram .nao-entraram-texto {
+  margin: 4px 0 6px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.nao-entraram-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--tinta-fraca);
+  font-size: 0.78rem;
+}
+
+.nao-entraram-meta span:first-child {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.modal-nao-entraram .nao-entraram-rodape {
+  margin: 0 0 14px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.modal-nao-entraram .modal-botoes {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+@media (max-width: 520px) {
+  .modal-box.modal-nao-entraram {
+    max-width: 100%;
+    max-height: calc(100dvh - 12px);
+    padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nao-entraram-topo {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nao-entraram-busca,
+  .nao-entraram-opcao {
+    flex: 1 1 100%;
+  }
+}

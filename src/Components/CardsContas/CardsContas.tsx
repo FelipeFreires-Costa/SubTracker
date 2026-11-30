@@ -193,8 +193,8 @@ const CardsContas = ({
           </div>
 
           <div className="linha-meta">
-            <span className={`meta-chip meta-origem ${origem === 'pluggy' ? 'open-finance' : 'manual'}`}>
-              {origem === 'pluggy' ? 'Open Finance' : 'Manual'}
+            <span className={`meta-chip meta-origem ${origem === 'pluggy' ? 'open-finance' : origem === 'local' ? 'local' : 'manual'}`}>
+              {origem === 'pluggy' ? 'Open Finance' : origem === 'local' ? 'Gerada localmente' : 'Manual'}
             </span>
             {categoriaPt && <span className="meta-chip">{categoriaPt}</span>}
             {periodicidade && <span className="meta-chip">{periodicidade}</span>}

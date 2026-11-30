@@ -227,6 +227,12 @@ const ContaRepository = {
     const result = await executor.query('DELETE FROM contas WHERE id = $1 RETURNING id', [id]);
     return result.rows.length > 0;
   },
+
+  /** Remove todas as contas de uma origem e devolve quantas foram apagadas. */
+  async removerPorOrigem(origem: OrigemConta, executor: DbExecutor = db): Promise<number> {
+    const result = await executor.query('DELETE FROM contas WHERE origem = $1 RETURNING id', [origem]);
+    return result.rows.length;
+  },
 };
 
 export default ContaRepository;

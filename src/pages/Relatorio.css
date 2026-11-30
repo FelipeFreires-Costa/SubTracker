@@ -1,6 +1,5 @@
 .relatorio-pagina {
-  width: auto;
-  margin: 24px 28px 40px;
+  padding: 24px 28px 40px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -388,16 +387,87 @@
   }
 
   .relatorio-grade {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 768px) {
   .relatorio-pagina {
-    margin: 16px 14px 32px;
+    padding: 16px 16px 32px;
   }
 
   .relatorio-perguntas {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@media (max-width: 768px) {
+  /* duas perguntas por linha, como cartões de app */
+  .relatorio-perguntas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .relatorio-pergunta {
+    min-height: 0;
+    padding: 12px;
+    gap: 6px;
+  }
+
+  .relatorio-pergunta strong {
+    font-size: 1.1rem;
+  }
+
+  .relatorio-pergunta em {
+    white-space: normal;
+  }
+
+  .relatorio-cabecalho h1 {
+    font-size: 1.45rem;
+  }
+
+  .relatorio-cabecalho p {
+    font-size: 0.95rem;
+  }
+
+  .relatorio-card {
+    padding: 14px;
+  }
+
+  .relatorio-grade {
+    gap: 12px;
+  }
+
+  .relatorio-agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .relatorio-card-topo {
+    flex-wrap: wrap;
+  }
+
+  .relatorio-link {
+    min-height: 40px;
+    padding: 0 4px;
+  }
+
+  .relatorio-ranking-nome > div {
+    min-width: 0;
+  }
+
+  .relatorio-legendas li,
+  .relatorio-lista li {
+    padding: 12px 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .relatorio-perguntas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.relatorio-card,
+.relatorio-pergunta {
+  min-width: 0;
 }

@@ -100,15 +100,18 @@ N=21 e semente 2026 são desenvolvimento/exploração — **não** evidência in
 ### Demonstração Acadêmica na interface
 
 1. Menu **Modo TCC**
-2. Aba **Demonstração do algoritmo** → Carregar dados → Executar identificação  
-3. Aba **Resultados experimentais** → métricas oficiais e matriz de confusão  
+2. Aba **Demonstração do algoritmo** → **Gerar dados aleatórios e medir**: a cada clique é criado um extrato sintético novo (gerador do TCC, semente aleatória ≥ 100000, distinta das sementes oficiais), o algoritmo real é executado e acurácia, precisão, revocação, F1, matriz de confusão e comparação com a linha de base são calculados na hora, contra o gabarito do gerador. A semente fica visível e reproduz os mesmos dados.  
+3. Aba **Resultados experimentais** → métricas oficiais (semente 2027) e matriz de confusão  
 4. **Encerrar demonstração** limpa só o estado da página (contas reais intactas)
 
-Endpoints: `GET/POST /api/demo-academica/dataset|executar|metricas`
+Os números da demonstração variam a cada execução (esperado: ~97–100%, com eventual falso negativo em "consumo variável"); os números oficiais do TCC são os da aba **Resultados experimentais**.
+
+Endpoints: `POST /api/demo-academica/gerar`, `POST /api/demo-academica/executar` (`{ semente, perfis }`), `GET /api/demo-academica/metricas`
 
 ## Como demonstrar (banca)
 
-1. **Contas:** cadastrar, marcar pago, editar; conectar Pluggy ou usar **Gerador local (não é Pluggy)**  
+1. **Contas:** cadastrar, marcar pago, editar; conectar Pluggy ou usar **Gerador local (não é Pluggy)**; as contas do gerador ficam marcadas como "Gerada localmente" e o botão **Limpar contas geradas** apaga só elas (manuais e de banco conectado não são tocadas)  
+   **Contas que ficaram de fora** mostra, em um modal, o que foi analisado e não entrou na lista de recorrentes, com o motivo (parcelada, parou de cobrar, sem ciclo regular, valor muito variável etc.). Pode analisar o banco conectado ou o gerador local (seletor no topo do modal). É calculado na hora e não é salvo.  
 2. **Relatório:** perguntas do dia, agenda de 7 dias, composição e ranking  
 3. **Fatura:** abas Atual / Próxima e lançamentos do cartão  
 4. **Modo TCC:** algoritmo + métricas oficiais sem misturar com dados do usuário  

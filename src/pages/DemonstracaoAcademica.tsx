@@ -2,29 +2,51 @@ import { useMemo, useState } from 'react';
 import {
   FaBullseye,
   FaCheckDouble,
+  FaDice,
   FaFlask,
   FaPercentage,
   FaBalanceScale,
 } from 'react-icons/fa';
 import {
+  PERFIS_DEMO,
   demoAcademicaService,
   type CasoDemoResultado,
+  type CasoDemoResumo,
   type DatasetDemo,
   type MetricasDemo,
   type ResultadoDemo,
+  type Veredito,
 } from '../services/demoAcademicaService';
 import { formatarDinheiro } from '../utils/contaHelpers';
 import './DemonstracaoAcademica.css';
 
 type Aba = 'visao' | 'algoritmo' | 'resultados' | 'sobre';
-type Filtro = 'todas' | 'recorrentes' | 'nao';
+type Filtro = 'todas' | 'recorrentes' | 'nao' | 'divergencias';
+
+const CASOS_POR_PERFIL = 12;
+const PERFIS_PADRAO = 3;
 
 function formatarPct(valor: number) {
   return `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
+function ehResultado(caso: CasoDemoResumo | CasoDemoResultado): caso is CasoDemoResultado {
+  return 'veredito' in caso;
+}
+
+function ehDivergencia(veredito: Veredito) {
+  return veredito === 'FP' || veredito === 'FN';
+}
+
+function rotuloVeredito(veredito: Veredito) {
+  if (veredito === 'FP') return 'Falso positivo';
+  if (veredito === 'FN') return 'Falso negativo';
+  return 'Acertou';
+}
+
 export function DemonstracaoAcademica() {
   const [aba, setAba] = useState<Aba>('visao');
+  const [perfis, setPerfis] = useState<number>(PERFIS_PADRAO);
   const [dataset, setDataset] = useState<DatasetDemo | null>(null);
   const [resultado, setResultado] = useState<ResultadoDemo | null>(null);
   const [metricas, setMetricas] = useState<MetricasDemo | null>(null);
@@ -34,55 +56,100 @@ export function DemonstracaoAcademica() {
   const [busca, setBusca] = useState('');
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
 
-  const casosTabela: CasoDemoResultado[] = useMemo(() => {
-    if (!resultado) return [];
+  /** Casos da tabela: com o resultado, quando já foi executado; senão, só os dados gerados. */
+  const casosTabela: Array<CasoDemoResumo | CasoDemoResultado> = useMemo(() => {
+    const fonte: Array<CasoDemoResumo | CasoDemoResultado> =
+      resultado?.casos ?? dataset?.casos ?? [];
     const texto = busca.trim().toLowerCase();
-    return resultado.casos.filter((caso) => {
-      if (filtro === 'recorrentes' && caso.obtido !== 'recorrente') return false;
-      if (filtro === 'nao' && caso.obtido !== 'eventual') return false;
+
+    return fonte.filter((caso) => {
+      const res = ehResultado(caso) ? caso : null;
+      const classe = res ? res.obtido : caso.esperado;
+
+      if (filtro === 'recorrentes' && classe !== 'recorrente') return false;
+      if (filtro === 'nao' && classe !== 'eventual') return false;
+      if (filtro === 'divergencias' && !(res && ehDivergencia(res.veredito))) return false;
       if (!texto) return true;
       return (
         caso.nome.toLowerCase().includes(texto) ||
+        caso.cenarioRotulo.toLowerCase().includes(texto) ||
         caso.transacoes.some((t) => t.descricao.toLowerCase().includes(texto))
       );
     });
-  }, [resultado, filtro, busca]);
+  }, [resultado, dataset, filtro, busca]);
 
-  const selecionado = resultado?.casos.find((c) => c.id === selecionadoId) ?? null;
+  const selecionadoBase =
+    (resultado?.casos ?? dataset?.casos ?? []).find((c) => c.id === selecionadoId) ?? null;
+  const selecionado: CasoDemoResultado | null =
+    selecionadoBase && ehResultado(selecionadoBase) ? selecionadoBase : null;
 
-  async function carregarDados() {
+  const totalDivergencias = resultado
+    ? resultado.casos.filter((c) => ehDivergencia(c.veredito)).length
+    : 0;
+
+  const semente = resultado?.semente ?? dataset?.semente ?? null;
+
+  async function comCarregamento(tarefa: () => Promise<void>, mensagemErro: string) {
     setCarregando(true);
     setErro(null);
     try {
-      const dados = await demoAcademicaService.dataset();
-      setDataset(dados);
-      setResultado(null);
-      setSelecionadoId(null);
-      setAba('algoritmo');
+      await tarefa();
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar dados de demonstração.');
+      setErro(e instanceof Error ? e.message : mensagemErro);
     } finally {
       setCarregando(false);
     }
   }
 
-  async function executarIdentificacao() {
-    setCarregando(true);
-    setErro(null);
-    try {
-      if (!dataset) {
-        const dados = await demoAcademicaService.dataset();
-        setDataset(dados);
-      }
-      const saida = await demoAcademicaService.executar();
-      setResultado(saida);
-      setSelecionadoId(saida.casos[0]?.id ?? null);
+  /** Pede ao servidor um conjunto NOVO e aleatório (nova semente a cada chamada). */
+  async function gerarConjunto(): Promise<DatasetDemo> {
+    const dados = await demoAcademicaService.gerar(perfis);
+    setDataset(dados);
+    setResultado(null);
+    setSelecionadoId(dados.casos[0]?.id ?? null);
+    setFiltro('todas');
+    setBusca('');
+    return dados;
+  }
+
+  /** Roda a heurística real no conjunto informado e mede a acurácia contra o gabarito. */
+  async function medirConjunto(dados: DatasetDemo) {
+    const saida = await demoAcademicaService.executar(dados.semente, dados.perfis);
+    setResultado(saida);
+    const primeiraDivergencia = saida.casos.find((c) => ehDivergencia(c.veredito));
+    setSelecionadoId((primeiraDivergencia ?? saida.casos[0])?.id ?? null);
+    setFiltro('todas');
+  }
+
+  function gerarDados() {
+    void comCarregamento(async () => {
+      await gerarConjunto();
       setAba('algoritmo');
-    } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao executar a identificação.');
-    } finally {
-      setCarregando(false);
-    }
+    }, 'Falha ao gerar os dados de demonstração.');
+  }
+
+  function gerarEMedir() {
+    void comCarregamento(async () => {
+      const dados = await gerarConjunto();
+      await medirConjunto(dados);
+      setAba('algoritmo');
+    }, 'Falha ao gerar e medir os dados de demonstração.');
+  }
+
+  function executarIdentificacao() {
+    void comCarregamento(async () => {
+      const dados = dataset ?? (await gerarConjunto());
+      await medirConjunto(dados);
+      setAba('algoritmo');
+    }, 'Falha ao executar a identificação.');
+  }
+
+  function mudarTamanho(novo: number) {
+    setPerfis(novo);
+    setDataset(null);
+    setResultado(null);
+    setSelecionadoId(null);
+    setErro(null);
   }
 
   async function carregarMetricas() {
@@ -193,11 +260,11 @@ export function DemonstracaoAcademica() {
                 <strong>{indicadores.transacoes}</strong>
               </article>
               <article className="demo-kpi">
-                <span>{resultado ? 'Identificadas como recorrentes' : 'Casos recorrentes (esperado)'}</span>
+                <span>{resultado ? 'Identificadas como recorrentes' : 'Casos recorrentes (gabarito)'}</span>
                 <strong>{indicadores.recorrentes}</strong>
               </article>
               <article className="demo-kpi">
-                <span>{resultado ? 'Identificadas como não recorrentes' : 'Casos não recorrentes (esperado)'}</span>
+                <span>{resultado ? 'Identificadas como não recorrentes' : 'Casos não recorrentes (gabarito)'}</span>
                 <strong>{indicadores.nao}</strong>
               </article>
               <article className="demo-kpi">
@@ -207,8 +274,8 @@ export function DemonstracaoAcademica() {
             </div>
           ) : (
             <div className="demo-aviso">
-              Carregue os dados de demonstração na aba “Demonstração do algoritmo” para ver os
-              indicadores do conjunto em memória.
+              Gere os dados na aba “Demonstração do algoritmo” para ver os indicadores do conjunto
+              aleatório em memória.
             </div>
           )}
 
@@ -225,12 +292,12 @@ export function DemonstracaoAcademica() {
           </ol>
 
           <div className="demo-aviso">
-            Esta demonstração utiliza dados preparados para fins acadêmicos e não representa uma
-            sincronização bancária real.
+            Esta demonstração gera dados fictícios e aleatórios a cada execução, para fins acadêmicos, e
+            não representa uma sincronização bancária real.
           </div>
 
           <div className="demo-acoes">
-            <button type="button" className="primario" disabled={carregando} onClick={() => void carregarDados()}>
+            <button type="button" className="primario" disabled={carregando} onClick={() => setAba('algoritmo')}>
               Ir para demonstração
             </button>
             <button
@@ -248,55 +315,254 @@ export function DemonstracaoAcademica() {
       )}
 
       {aba === 'algoritmo' && (
-        <section className="demo-card">
-          <h2>Demonstração da identificação de recorrências</h2>
-          <p>Visualize exemplos de transações analisadas e os resultados da classificação.</p>
+        <>
+          <section className="demo-card">
+            <h2>Demonstração da identificação de recorrências</h2>
+            <p>
+              A cada geração, o sistema cria um extrato novo e aleatório, executa o algoritmo real
+              de identificação e mede a acurácia contra o gabarito do gerador, sem tocar nas suas
+              contas.
+            </p>
 
-          <div className="demo-acoes">
-            <button type="button" className="primario" disabled={carregando} onClick={() => void carregarDados()}>
-              Carregar dados de demonstração
-            </button>
-            <button type="button" disabled={carregando} onClick={() => void executarIdentificacao()}>
-              Executar identificação
-            </button>
-            <button type="button" className="perigo" disabled={!dataset && !resultado} onClick={encerrarDemonstracao}>
-              Encerrar demonstração
-            </button>
-          </div>
-
-          {resultado && (
-            <div className="demo-kpi-grid">
-              <article className="demo-kpi">
-                <span>Transações analisadas</span>
-                <strong>{resultado.resumo.transacoesAnalisadas}</strong>
-              </article>
-              <article className="demo-kpi">
-                <span>Recorrentes</span>
-                <strong>{resultado.resumo.recorrentesIdentificados}</strong>
-              </article>
-              <article className="demo-kpi">
-                <span>Não recorrentes</span>
-                <strong>{resultado.resumo.naoRecorrentesIdentificados}</strong>
-              </article>
-              <article className="demo-kpi">
-                <span>Tempo de execução</span>
-                <strong>{resultado.resumo.tempoMs.toLocaleString('pt-BR')} ms</strong>
-                <em>medido nesta execução</em>
-              </article>
+            <div className="demo-controles">
+              <label className="demo-tamanho">
+                <span>Tamanho do conjunto</span>
+                <select
+                  value={perfis}
+                  disabled={carregando}
+                  onChange={(e) => mudarTamanho(Number(e.target.value))}
+                >
+                  {PERFIS_DEMO.map((n) => (
+                    <option key={n} value={n}>
+                      {n * CASOS_POR_PERFIL} casos ({n} {n === 1 ? 'perfil' : 'perfis'})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {semente !== null && (
+                <span
+                  className="demo-semente"
+                  title="Informe esta semente ao gerador para reproduzir exatamente estes dados."
+                >
+                  Semente {semente}
+                </span>
+              )}
             </div>
-          )}
 
-          {dataset && !resultado && (
-            <div className="demo-aviso">{dataset.aviso}</div>
-          )}
-          {resultado && <div className="demo-aviso">{resultado.aviso}</div>}
+            <div className="demo-acoes">
+              <button type="button" className="primario" disabled={carregando} onClick={gerarEMedir}>
+                <FaDice size={14} aria-hidden="true" />
+                {carregando ? 'Processando...' : 'Gerar dados aleatórios e medir'}
+              </button>
+              <button type="button" disabled={carregando} onClick={gerarDados}>
+                Só gerar novos dados
+              </button>
+              <button
+                type="button"
+                disabled={carregando || resultado !== null}
+                onClick={executarIdentificacao}
+              >
+                Executar identificação
+              </button>
+              <button
+                type="button"
+                className="perigo"
+                disabled={!dataset && !resultado}
+                onClick={encerrarDemonstracao}
+              >
+                Encerrar demonstração
+              </button>
+            </div>
+
+            {!dataset && !resultado && (
+              <div className="demo-aviso">
+                Clique em “Gerar dados aleatórios e medir” para criar um conjunto novo e ver a
+                acurácia do algoritmo nele. Cada clique usa dados diferentes.
+              </div>
+            )}
+
+            {dataset && !resultado && (
+              <>
+                <p className="demo-texto" style={{ marginTop: 14 }}>
+                  {dataset.totalCasos} casos gerados ({dataset.recorrentesEsperados} recorrentes /{' '}
+                  {dataset.naoRecorrentesEsperados} não, segundo o gabarito) ·{' '}
+                  {dataset.totalTransacoes} transações + {dataset.ruidoSalario} lançamentos de
+                  salário como ruído. Clique em “Executar identificação” para classificar.
+                </p>
+                <div className="demo-aviso">{dataset.aviso}</div>
+              </>
+            )}
+
+            {resultado && (
+              <>
+                <div className="demo-kpi-grid">
+                  <article className="demo-kpi">
+                    <span>Transações analisadas</span>
+                    <strong>{resultado.resumo.transacoesAnalisadas}</strong>
+                  </article>
+                  <article className="demo-kpi">
+                    <span>Recorrentes identificados</span>
+                    <strong>{resultado.resumo.recorrentesIdentificados}</strong>
+                  </article>
+                  <article className="demo-kpi">
+                    <span>Não recorrentes</span>
+                    <strong>{resultado.resumo.naoRecorrentesIdentificados}</strong>
+                  </article>
+                  <article className="demo-kpi">
+                    <span>Tempo de execução</span>
+                    <strong>{resultado.resumo.tempoMs.toLocaleString('pt-BR')} ms</strong>
+                    <em>medido nesta execução</em>
+                  </article>
+                </div>
+                <div className="demo-aviso">{resultado.aviso}</div>
+              </>
+            )}
+          </section>
 
           {resultado && (
-            <>
+            <section className="demo-card">
+              <h2>Medição nesta execução</h2>
+              <p className="demo-texto">
+                {resultado.medicao.casos} casos ({resultado.medicao.recorrentesEsperados}{' '}
+                recorrentes / {resultado.medicao.naoRecorrentesEsperados} não) ·{' '}
+                {resultado.resumo.transacoesAnalisadas} transações · semente {resultado.semente}.
+                Gere de novo para medir em outro conjunto.
+              </p>
+
+              <div className="demo-metricas-grid">
+                <article className="demo-metrica">
+                  <div className="demo-metrica-topo">
+                    Acurácia
+                    <FaBullseye size={14} aria-hidden="true" />
+                  </div>
+                  <strong>{formatarPct(resultado.medicao.heuristica.acuracia)}</strong>
+                  <p>Classificações corretas entre todos os casos.</p>
+                </article>
+                <article className="demo-metrica">
+                  <div className="demo-metrica-topo">
+                    Precisão
+                    <FaPercentage size={14} aria-hidden="true" />
+                  </div>
+                  <strong>{formatarPct(resultado.medicao.heuristica.precisao)}</strong>
+                  <p>Dos casos marcados como recorrentes, quantos realmente eram.</p>
+                </article>
+                <article className="demo-metrica">
+                  <div className="demo-metrica-topo">
+                    Revocação
+                    <FaCheckDouble size={14} aria-hidden="true" />
+                  </div>
+                  <strong>{formatarPct(resultado.medicao.heuristica.recall)}</strong>
+                  <p>Dos casos recorrentes reais, quantos foram encontrados.</p>
+                </article>
+                <article className="demo-metrica">
+                  <div className="demo-metrica-topo">
+                    F1-score
+                    <FaBalanceScale size={14} aria-hidden="true" />
+                  </div>
+                  <strong>{formatarPct(resultado.medicao.heuristica.f1)}</strong>
+                  <p>Média harmônica entre precisão e revocação.</p>
+                </article>
+              </div>
+
+              <h3>Matriz de confusão</h3>
+              <div className="demo-matriz">
+                <div />
+                <div className="cabeca">Predito recorrente</div>
+                <div className="cabeca">Predito não recorrente</div>
+                <div className="rotulo">Real recorrente</div>
+                <div className="celula">
+                  <strong>{resultado.medicao.heuristica.verdadeirosPositivos}</strong>
+                  <span>Verdadeiros positivos</span>
+                </div>
+                <div className="celula">
+                  <strong>{resultado.medicao.heuristica.falsosNegativos}</strong>
+                  <span>Falsos negativos</span>
+                </div>
+                <div className="rotulo">Real não recorrente</div>
+                <div className="celula">
+                  <strong>{resultado.medicao.heuristica.falsosPositivos}</strong>
+                  <span>Falsos positivos</span>
+                </div>
+                <div className="celula">
+                  <strong>{resultado.medicao.heuristica.verdadeirosNegativos}</strong>
+                  <span>Verdadeiros negativos</span>
+                </div>
+              </div>
+
+              <h3>Comparação com a linha de base</h3>
+              <p className="demo-texto">
+                A linha de base considera recorrente qualquer descrição que se repete 2 vezes ou
+                mais, sem olhar valor, ciclo ou tipo de lançamento.
+              </p>
+              <div className="demo-comparacao">
+                <div className="demo-barra-comp">
+                  <span>Baseline</span>
+                  <div className="trilha">
+                    <div
+                      className="preenchimento base"
+                      style={{ width: `${resultado.medicao.linhaDeBase.acuracia}%` }}
+                    />
+                  </div>
+                  <em>{formatarPct(resultado.medicao.linhaDeBase.acuracia)}</em>
+                </div>
+                <div className="demo-barra-comp">
+                  <span>SubTracker</span>
+                  <div className="trilha">
+                    <div
+                      className="preenchimento"
+                      style={{ width: `${resultado.medicao.heuristica.acuracia}%` }}
+                    />
+                  </div>
+                  <em>{formatarPct(resultado.medicao.heuristica.acuracia)}</em>
+                </div>
+              </div>
+              <p className="demo-texto" style={{ marginTop: 12 }}>
+                Diferença:{' '}
+                {(
+                  resultado.medicao.heuristica.acuracia - resultado.medicao.linhaDeBase.acuracia
+                ).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}{' '}
+                pontos percentuais.
+                {resultado.medicao.acertoDeCicloEntreRecorrentes !== null &&
+                  ` Ciclo (mensal, bimestral ou anual) correto em ${formatarPct(
+                    resultado.medicao.acertoDeCicloEntreRecorrentes,
+                  )} dos recorrentes.`}
+              </p>
+
+              <h3>Acertos por tipo de cenário</h3>
+              <ul className="demo-lista-criterios">
+                {resultado.medicao.porCenario.map((item) => (
+                  <li key={item.cenario}>
+                    <span>
+                      {item.cenarioRotulo}
+                      <small className="demo-esperado">
+                        {' '}
+                        · {item.esperado === 'recorrente' ? 'recorrente' : 'não recorrente'}
+                      </small>
+                    </span>
+                    <strong className={item.acertos < item.casos ? 'demo-valor-erro' : ''}>
+                      {item.acertos}/{item.casos}
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="demo-aviso">{resultado.medicao.observacao}</div>
+            </section>
+          )}
+
+          {casosTabela.length > 0 || dataset || resultado ? (
+            <section className="demo-card">
+              <h2>{resultado ? 'Casos analisados' : 'Casos gerados'}</h2>
+              <p className="demo-texto">
+                Selecione uma linha para ver as transações e, após a execução, a explicação da
+                classificação.
+              </p>
+
               <div className="demo-filtros">
                 <input
                   type="search"
-                  placeholder="Buscar por descrição..."
+                  placeholder="Buscar por descrição ou cenário..."
+                  aria-label="Buscar casos"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                 />
@@ -321,23 +587,32 @@ export function DemonstracaoAcademica() {
                 >
                   Não recorrentes
                 </button>
+                {resultado && (
+                  <button
+                    type="button"
+                    className={`demo-chip-filtro ${filtro === 'divergencias' ? 'ativa' : ''}`}
+                    onClick={() => setFiltro('divergencias')}
+                  >
+                    Divergências ({totalDivergencias})
+                  </button>
+                )}
               </div>
 
-              <div className="demo-tabela-wrap">
+              <div className="demo-tabela-wrap demo-tabela-rolagem">
                 <table className="demo-tabela">
                   <thead>
                     <tr>
                       <th>Descrição</th>
-                      <th>Valor (última)</th>
-                      <th>Ocorrências</th>
-                      <th>Categoria</th>
-                      <th>Classificação</th>
-                      <th>Periodicidade</th>
+                      <th>Cenário gerado</th>
+                      <th>Ocorr.</th>
+                      <th>Gabarito</th>
+                      {resultado && <th>Classificação</th>}
+                      {resultado && <th>Resultado</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {casosTabela.map((caso) => {
-                      const ultima = caso.transacoes[caso.transacoes.length - 1];
+                      const res = ehResultado(caso) ? caso : null;
                       return (
                         <tr
                           key={caso.id}
@@ -345,57 +620,96 @@ export function DemonstracaoAcademica() {
                           onClick={() => setSelecionadoId(caso.id)}
                         >
                           <td>{caso.nome}</td>
-                          <td>{formatarDinheiro(Math.abs(ultima?.valor ?? 0))}</td>
+                          <td>{caso.cenarioRotulo}</td>
                           <td>{caso.ocorrencias}</td>
-                          <td>{caso.categoria ?? '—'}</td>
                           <td>
-                            <span className={`demo-badge ${caso.obtido}`}>
-                              {caso.obtidoRotulo}
-                            </span>
+                            <span className={`demo-badge ${caso.esperado}`}>{caso.esperadoRotulo}</span>
                           </td>
-                          <td>{caso.periodicidadeObtidaRotulo ?? '—'}</td>
+                          {res && (
+                            <td>
+                              <span className={`demo-badge ${res.obtido}`}>{res.obtidoRotulo}</span>
+                            </td>
+                          )}
+                          {res && (
+                            <td>
+                              <span
+                                className={`demo-badge ${ehDivergencia(res.veredito) ? 'erro' : 'acerto'}`}
+                              >
+                                {rotuloVeredito(res.veredito)}
+                              </span>
+                            </td>
+                          )}
                         </tr>
                       );
                     })}
+                    {casosTabela.length === 0 && (
+                      <tr>
+                        <td colSpan={resultado ? 6 : 4}>Nenhum caso neste filtro.</td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
 
-              {selecionado && (
+              {selecionadoBase && (
                 <div className="demo-painel">
-                  <h3>{selecionado.nome}</h3>
-                  <p className="demo-texto">{selecionado.explicacao}</p>
+                  <h3>{selecionadoBase.nome}</h3>
+                  {selecionado && <p className="demo-texto">{selecionado.explicacao}</p>}
                   <dl>
-                    <dt>Classificação</dt>
-                    <dd>{selecionado.obtidoRotulo}</dd>
-                    <dt>Periodicidade</dt>
-                    <dd>{selecionado.periodicidadeObtidaRotulo ?? 'Não identificada'}</dd>
+                    <dt>Cenário gerado</dt>
+                    <dd>{selecionadoBase.cenarioRotulo}</dd>
+                    <dt>Gabarito</dt>
+                    <dd>
+                      {selecionadoBase.esperadoRotulo}
+                      {selecionadoBase.periodicidadeEsperadaRotulo
+                        ? ` (${selecionadoBase.periodicidadeEsperadaRotulo.toLowerCase()})`
+                        : ''}
+                    </dd>
+                    {selecionado && (
+                      <>
+                        <dt>Classificação</dt>
+                        <dd>
+                          {selecionado.obtidoRotulo} · {rotuloVeredito(selecionado.veredito)}
+                        </dd>
+                        <dt>Linha de base</dt>
+                        <dd>
+                          {selecionado.linhaDeBaseObtido === 'recorrente'
+                            ? 'Recorrente'
+                            : 'Não recorrente'}{' '}
+                          · {rotuloVeredito(selecionado.linhaDeBaseVeredito)}
+                        </dd>
+                        <dt>Periodicidade</dt>
+                        <dd>{selecionado.periodicidadeObtidaRotulo ?? 'Não identificada'}</dd>
+                      </>
+                    )}
                     <dt>Ocorrências</dt>
-                    <dd>{selecionado.ocorrencias}</dd>
-                    <dt>Intervalos (dias)</dt>
-                    <dd>
-                      {selecionado.intervalosDias.length > 0
-                        ? selecionado.intervalosDias.join(', ')
-                        : '—'}
-                    </dd>
-                    <dt>Valores</dt>
-                    <dd>
-                      {selecionado.valores.map((v) => formatarDinheiro(v)).join(' · ')}
-                    </dd>
-                    <dt>Tolerância de valor</dt>
-                    <dd>{(selecionado.toleranciaValor * 100).toFixed(0)}%</dd>
-                    <dt>Valores estáveis</dt>
-                    <dd>{selecionado.valoresEstaveis ? 'Sim' : 'Não'}</dd>
-                    <dt>Filtros</dt>
-                    <dd>
-                      {[
-                        selecionado.filtros.ruidoBancario ? 'ruído bancário' : null,
-                        selecionado.filtros.transferenciaPessoa ? 'transferência a pessoa' : null,
-                        selecionado.filtros.parcelamento ? 'parcelamento' : null,
-                      ]
-                        .filter(Boolean)
-                        .join(', ') || 'nenhum'}
-                    </dd>
+                    <dd>{selecionadoBase.ocorrencias}</dd>
+                    {selecionado && (
+                      <>
+                        <dt>Intervalos (dias)</dt>
+                        <dd>
+                          {selecionado.intervalosDias.length > 0
+                            ? selecionado.intervalosDias.join(', ')
+                            : '—'}
+                        </dd>
+                        <dt>Valores</dt>
+                        <dd>{selecionado.valores.map((v) => formatarDinheiro(v)).join(' · ')}</dd>
+                        <dt>Tolerância de valor</dt>
+                        <dd>{(selecionado.toleranciaValor * 100).toFixed(0)}%</dd>
+                        <dt>Valores estáveis</dt>
+                        <dd>{selecionado.valoresEstaveis ? 'Sim' : 'Não'}</dd>
+                        <dt>Filtros</dt>
+                        <dd>
+                          {[
+                            selecionado.filtros.ruidoBancario ? 'ruído bancário' : null,
+                            selecionado.filtros.transferenciaPessoa ? 'transferência a pessoa' : null,
+                            selecionado.filtros.parcelamento ? 'parcelamento' : null,
+                          ]
+                            .filter(Boolean)
+                            .join(', ') || 'nenhum'}
+                        </dd>
+                      </>
+                    )}
                   </dl>
 
                   <h3>Histórico relacionado</h3>
@@ -409,7 +723,7 @@ export function DemonstracaoAcademica() {
                         </tr>
                       </thead>
                       <tbody>
-                        {selecionado.transacoes.map((t) => (
+                        {selecionadoBase.transacoes.map((t) => (
                           <tr key={`${t.data}-${t.descricao}-${t.valor}`}>
                             <td>{t.data.split('-').reverse().join('/')}</td>
                             <td>{t.descricao}</td>
@@ -421,9 +735,9 @@ export function DemonstracaoAcademica() {
                   </div>
                 </div>
               )}
-            </>
-          )}
-        </section>
+            </section>
+          ) : null}
+        </>
       )}
 
       {aba === 'resultados' && !metricas && (

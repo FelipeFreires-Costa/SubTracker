@@ -1,5 +1,7 @@
 import { apiRequest } from './apiClient';
 
+export type Veredito = 'VP' | 'VN' | 'FP' | 'FN';
+
 export interface TransacaoDemo {
   descricao: string;
   valor: number;
@@ -11,6 +13,9 @@ export interface TransacaoDemo {
 export interface CasoDemoResumo {
   id: string;
   nome: string;
+  perfil: string;
+  cenario: string;
+  cenarioRotulo: string;
   esperado: 'recorrente' | 'eventual';
   esperadoRotulo: string;
   periodicidadeEsperada: string | null;
@@ -20,7 +25,11 @@ export interface CasoDemoResumo {
 }
 
 export interface DatasetDemo {
+  semente: number;
+  perfis: number;
+  mesesPorPerfil: number;
   totalTransacoes: number;
+  ruidoSalario: number;
   totalCasos: number;
   recorrentesEsperados: number;
   naoRecorrentesEsperados: number;
@@ -32,6 +41,10 @@ export interface CasoDemoResultado extends CasoDemoResumo {
   chave: string;
   obtido: 'recorrente' | 'eventual';
   obtidoRotulo: string;
+  veredito: Veredito;
+  linhaDeBaseObtido: 'recorrente' | 'eventual';
+  linhaDeBaseVeredito: Veredito;
+  cicloCorreto: boolean | null;
   periodicidadeObtida: string | null;
   periodicidadeObtidaRotulo: string | null;
   categoria: string | null;
@@ -47,14 +60,44 @@ export interface CasoDemoResultado extends CasoDemoResumo {
   explicacao: string;
 }
 
+export interface ResumoMedicao {
+  verdadeirosPositivos: number;
+  verdadeirosNegativos: number;
+  falsosPositivos: number;
+  falsosNegativos: number;
+  acuracia: number;
+  precisao: number;
+  recall: number;
+  f1: number;
+}
+
 export interface ResultadoDemo {
   aviso: string;
+  semente: number;
+  perfis: number;
   resumo: {
     transacoesAnalisadas: number;
     casosAnalisados: number;
     recorrentesIdentificados: number;
     naoRecorrentesIdentificados: number;
     tempoMs: number;
+  };
+  medicao: {
+    casos: number;
+    recorrentesEsperados: number;
+    naoRecorrentesEsperados: number;
+    heuristica: ResumoMedicao;
+    linhaDeBase: ResumoMedicao & { nome: string };
+    acertoDeCicloEntreRecorrentes: number | null;
+    porCenario: Array<{
+      cenario: string;
+      cenarioRotulo: string;
+      esperado: 'recorrente' | 'eventual';
+      casos: number;
+      acertos: number;
+      acertosLinhaDeBase: number;
+    }>;
+    observacao: string;
   };
   casos: CasoDemoResultado[];
 }
@@ -149,9 +192,20 @@ export interface MetricasDemo {
   };
 }
 
+export const PERFIS_DEMO = [1, 3, 5, 10] as const;
+
 export const demoAcademicaService = {
-  dataset: () => apiRequest<DatasetDemo>('/demo-academica/dataset'),
-  executar: () =>
-    apiRequest<ResultadoDemo>('/demo-academica/executar', { method: 'POST' }),
+  /** Gera um conjunto novo e aleatório (nova semente a cada chamada). */
+  gerar: (perfis: number) =>
+    apiRequest<DatasetDemo>('/demo-academica/gerar', {
+      method: 'POST',
+      body: JSON.stringify({ perfis }),
+    }),
+  /** Executa a heurística no conjunto da semente informada. */
+  executar: (semente: number, perfis: number) =>
+    apiRequest<ResultadoDemo>('/demo-academica/executar', {
+      method: 'POST',
+      body: JSON.stringify({ semente, perfis }),
+    }),
   metricas: () => apiRequest<MetricasDemo>('/demo-academica/metricas'),
 };
