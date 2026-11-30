@@ -319,9 +319,10 @@ export function DemonstracaoAcademica() {
           <section className="demo-card">
             <h2>Demonstração da identificação de recorrências</h2>
             <p>
-              A cada geração, o sistema cria um extrato novo e aleatório, executa o algoritmo real
-              de identificação e mede a acurácia contra o gabarito do gerador, sem tocar nas suas
-              contas.
+              A cada geração, o sistema cria um extrato novo e aleatório a partir de um catálogo
+              JSON de estabelecimentos (assinaturas, consumo, PIX, parcelamentos), executa o
+              algoritmo real de identificação e mede a acurácia contra o tipo de cenário gerado,
+              sem tocar nas suas contas.
             </p>
 
             <div className="demo-controles">
@@ -342,7 +343,7 @@ export function DemonstracaoAcademica() {
               {semente !== null && (
                 <span
                   className="demo-semente"
-                  title="Informe esta semente ao gerador para reproduzir exatamente estes dados."
+                  title="Esta semente reproduz exatamente os mesmos dados no gerador."
                 >
                   Semente {semente}
                 </span>

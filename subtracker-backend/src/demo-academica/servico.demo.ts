@@ -1,11 +1,7 @@
 import { randomInt } from 'crypto';
-import { avaliarConjuntoTeste } from '../avaliacao/avaliar.teste';
-import {
-  MESES_NO_PERIODO,
-  gerarConjuntoTeste,
-  type Cenario,
-  type CasoTeste,
-} from '../avaliacao/dataset.teste';
+import { MESES_NO_PERIODO, type Cenario, type CasoTeste } from '../avaliacao/dataset.teste';
+import { gerarConjuntoDemo } from './gerador-demo';
+import { avaliarPerfisDemo } from './avaliar-demo';
 import {
   chaveDescricao,
   classificarPeriodicidadePorDatas,
@@ -265,11 +261,11 @@ function descreverCaso(caso: CasoTeste, indicePerfil: number, indiceCaso: number
 }
 
 const AVISO_DADOS =
-  'Dados fictícios gerados agora, com semente aleatória, pelo gerador sintético do TCC. Não representam sincronização bancária real.';
+  'Dados fictícios gerados agora, com semente aleatória, a partir do catálogo JSON de demonstração (mesma lógica de cenários do TCC). Não representam sincronização bancária real.';
 
 /** Gera um conjunto NOVO e aleatório (nova semente a cada chamada). */
 export function gerarDatasetAleatorio(perfis = PERFIS_PADRAO, semente = gerarSementeAleatoria()) {
-  const conjunto = gerarConjuntoTeste(semente, perfis);
+  const conjunto = gerarConjuntoDemo(semente, perfis);
   const casos = conjunto.flatMap((perfil, p) =>
     perfil.casos.map((caso, c) => descreverCaso(caso, p, c)),
   );
@@ -295,8 +291,8 @@ export function gerarDatasetAleatorio(perfis = PERFIS_PADRAO, semente = gerarSem
  * e mede acurácia, precisão, revocação e F1 contra o gabarito do gerador.
  */
 export function executarDemo(semente = gerarSementeAleatoria(), perfis = PERFIS_PADRAO) {
-  const conjunto = gerarConjuntoTeste(semente, perfis);
-  const relatorio = avaliarConjuntoTeste(semente, perfis);
+  const conjunto = gerarConjuntoDemo(semente, perfis);
+  const relatorio = avaliarPerfisDemo(conjunto, semente);
 
   // Detalhe de cada caso (critérios aplicados). O veredito oficial vem do relatório de avaliação.
   const inicio = process.hrtime.bigint();

@@ -100,7 +100,7 @@ N=21 e semente 2026 são desenvolvimento/exploração — **não** evidência in
 ### Demonstração Acadêmica na interface
 
 1. Menu **Modo TCC**
-2. Aba **Demonstração do algoritmo** → **Gerar dados aleatórios e medir**: a cada clique é criado um extrato sintético novo (gerador do TCC, semente aleatória ≥ 100000, distinta das sementes oficiais), o algoritmo real é executado e acurácia, precisão, revocação, F1, matriz de confusão e comparação com a linha de base são calculados na hora, contra o gabarito do gerador. A semente fica visível e reproduz os mesmos dados.  
+2. Aba **Demonstração do algoritmo** → **Gerar dados aleatórios e medir**: a cada clique é criado um extrato sintético novo (semente aleatória ≥ 100000, distinta das sementes oficiais). Os estabelecimentos e valores vêm do catálogo JSON `subtracker-backend/src/demo-academica/catalogo-demo.json`, editável sem mexer no código; a lógica de cenários (R1–R9 recorrentes, E1–E7 eventuais) é a mesma do gerador do TCC, o algoritmo real é executado e acurácia, precisão, revocação, F1, matriz de confusão e comparação com a linha de base são calculados na hora, contra o gabarito do gerador. A semente fica visível e reproduz os mesmos dados.  
 3. Aba **Resultados experimentais** → métricas oficiais (semente 2027) e matriz de confusão  
 4. **Encerrar demonstração** limpa só o estado da página (contas reais intactas)
 

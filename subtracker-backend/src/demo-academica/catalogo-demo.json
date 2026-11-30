@@ -1,0 +1,68 @@
+{
+  "versao": 1,
+  "fonte": "Catálogo fictício. Descrições no formato de extrato bancário brasileiro (prefixos de adquirente como PAG* e MP *, sufixos de cartão, parcelas) e valores ilustrativos. Não contém dados de pessoas ou bancos reais.",
+  "assinaturas": [
+    { "descricao": "NETFLIX.COM", "valor": 44.9, "categoria": "Subscriptions" },
+    { "descricao": "SPOTIFY", "valor": 21.9, "categoria": "Subscriptions" },
+    { "descricao": "PAG*DISNEY PLUS", "valor": 33.9, "categoria": "Subscriptions" },
+    { "descricao": "HBO MAX", "valor": 34.9, "categoria": "Subscriptions" },
+    { "descricao": "AMAZON PRIME BR", "valor": 19.9, "categoria": "Subscriptions" },
+    { "descricao": "GOOGLE *YOUTUBEPREMIUM", "valor": 24.9, "categoria": "Subscriptions" },
+    { "descricao": "PAG*DEEZER", "valor": 22.9, "categoria": "Subscriptions" },
+    { "descricao": "GLOBOPLAY", "valor": 24.9, "categoria": "Subscriptions" },
+    { "descricao": "APPLE.COM/BILL", "valor": 9.9, "categoria": "Subscriptions" },
+    { "descricao": "DL *GOOGLE ONE", "valor": 9.99, "categoria": "Subscriptions" },
+    { "descricao": "MICROSOFT *365", "valor": 45.0, "categoria": "Subscriptions" },
+    { "descricao": "MP *CANVA PRO", "valor": 34.9, "categoria": "Subscriptions" },
+    { "descricao": "DUOLINGO", "valor": 29.9, "categoria": "Subscriptions" },
+    { "descricao": "OPENAI *CHATGPT SUBSCR", "valor": 110.0, "categoria": "Subscriptions" },
+    { "descricao": "SMART FIT", "valor": 119.9, "categoria": "Sports" },
+    { "descricao": "WELLHUB", "valor": 149.9, "categoria": "Sports" },
+    { "descricao": "CLARO FIBRA", "valor": 99.9, "categoria": "Telecommunications" },
+    { "descricao": "VIVO FIBRA", "valor": 109.99, "categoria": "Telecommunications" },
+    { "descricao": "TIM CONTROLE", "valor": 54.99, "categoria": "Telecommunications" }
+  ],
+  "consumo": [
+    { "descricao": "ENEL DISTRIBUICAO CE", "valor": 180.0, "categoria": "Utilities" },
+    { "descricao": "CAGECE AGUA E ESGOTO", "valor": 85.0, "categoria": "Utilities" },
+    { "descricao": "COMPANHIA DE GAS", "valor": 70.0, "categoria": "Utilities" }
+  ],
+  "anuais": [
+    { "descricao": "PORTO SEGURO AUTO", "valor": 1450.0, "categoria": "Insurance" },
+    { "descricao": "KASPERSKY ANUAL", "valor": 129.9, "categoria": "Subscriptions" },
+    { "descricao": "REGISTRO.BR DOMINIO", "valor": 40.0, "categoria": "Services" }
+  ],
+  "bimestrais": [
+    { "descricao": "CLUBE DO VINHO", "valor": 139.9, "categoria": "Shopping" },
+    { "descricao": "DEDETIZADORA LIMPA", "valor": 120.0, "categoria": "Services" },
+    { "descricao": "MANUTENCAO ELEVADOR", "valor": 180.0, "categoria": "Services" }
+  ],
+  "pixDeConta": [
+    { "descricao": "PIX ALUGUEL APTO 302", "valor": 1200.0, "categoria": "Transfer" },
+    { "descricao": "PIX CONDOMINIO RES AURORA", "valor": 380.0, "categoria": "Transfer" },
+    { "descricao": "PIX MENSALIDADE ESCOLA", "valor": 650.0, "categoria": "Transfer" }
+  ],
+  "frequentes": [
+    { "descricao": "IFD*IFOOD", "valor": 45.0, "categoria": "Food" },
+    { "descricao": "UBER *TRIP", "valor": 22.0, "categoria": "Transport" },
+    { "descricao": "99 *99APP", "valor": 18.0, "categoria": "Transport" },
+    { "descricao": "SUPERMERCADO PAO DE ACUCAR", "valor": 160.0, "categoria": "Groceries" },
+    { "descricao": "FARMACIA PAGUE MENOS", "valor": 55.0, "categoria": "Pharmacy" },
+    { "descricao": "PADARIA SAO JOSE", "valor": 15.0, "categoria": "Food" },
+    { "descricao": "RAPPI", "valor": 50.0, "categoria": "Food" }
+  ],
+  "comprasUnicas": [
+    { "descricao": "MAGAZINE LUIZA", "valor": 890.0, "categoria": "Shopping" },
+    { "descricao": "KABUM", "valor": 450.0, "categoria": "Shopping" },
+    { "descricao": "AMAZON MARKETPLACE", "valor": 130.0, "categoria": "Shopping" },
+    { "descricao": "NETSHOES", "valor": 280.0, "categoria": "Shopping" },
+    { "descricao": "CINEMARK", "valor": 64.0, "categoria": "Leisure" }
+  ],
+  "mesmoValor": [
+    { "descricao": "POSTO IPIRANGA", "valor": 100.0, "categoria": "Transport" },
+    { "descricao": "ESTACIONAMENTO SHOPPING", "valor": 12.0, "categoria": "Transport" },
+    { "descricao": "RECARGA BILHETE UNICO", "valor": 50.0, "categoria": "Transport" }
+  ],
+  "pessoas": ["JOAO PEREIRA", "MARIA OLIVEIRA", "ANA SOUZA", "CARLOS LIMA", "LUCAS ALVES"],
+  "lojasParcela": ["CASAS BAHIA", "LOJAS AMERICANAS", "FAST SHOP", "DECATHLON", "LEROY MERLIN"]
+}
