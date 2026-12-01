@@ -36,17 +36,6 @@ html {
   flex-direction: column;
 }
 
-/* Conteúdo centralizado e com largura máxima em telas grandes */
-.main-content,
-.relatorio-pagina,
-.fatura-pagina,
-.demo-pagina {
-  width: 100%;
-  max-width: 1360px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
 .main-content {
   flex: 1;
   display: flex;

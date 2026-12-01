@@ -1,4 +1,6 @@
 .demo-pagina {
+  /* Cards e botões desta página em azul escuro (o padrão global --detalhes é vermelho) */
+  --detalhes: #15293b;
   padding: 24px 28px 48px;
   display: flex;
   flex-direction: column;
@@ -165,8 +167,8 @@
 }
 
 .demo-acoes button.perigo {
-  border-color: color-mix(in srgb, var(--alerta) 40%, #333);
-  color: #f0c7c7;
+  border-color: color-mix(in srgb, var(--agua) 40%, #333);
+  color: #c4d6e6;
 }
 
 .demo-acoes button:disabled {
