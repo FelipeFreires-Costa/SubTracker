@@ -22,6 +22,7 @@ import './DemonstracaoAcademica.css';
 
 type Aba = 'visao' | 'algoritmo' | 'resultados' | 'sobre';
 type Filtro = 'todas' | 'recorrentes' | 'nao' | 'divergencias';
+type FiltroAvaliacao = 'todas' | 'recorrentes' | 'nao' | 'erros';
 
 const CASOS_POR_PERFIL = 12;
 const PERFIS_PADRAO = 3;
@@ -53,8 +54,24 @@ export function DemonstracaoAcademica() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [buscaAvaliacao, setBuscaAvaliacao] = useState('');
+  const [filtroAvaliacao, setFiltroAvaliacao] = useState<FiltroAvaliacao>('todas');
   const [busca, setBusca] = useState('');
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
+
+  /** Contas do conjunto de teste oficial (held-out), com busca e filtro próprios da aba de resultados. */
+  const casosAvaliacaoTodos = useMemo(() => metricas?.experimental.casos ?? [], [metricas]);
+  const totalErrosAvaliacao = casosAvaliacaoTodos.filter((c) => ehDivergencia(c.veredito)).length;
+  const casosAvaliacao = useMemo(() => {
+    const termo = buscaAvaliacao.trim().toLowerCase();
+    return casosAvaliacaoTodos.filter((caso) => {
+      if (filtroAvaliacao === 'recorrentes' && caso.esperado !== 'recorrente') return false;
+      if (filtroAvaliacao === 'nao' && caso.esperado !== 'eventual') return false;
+      if (filtroAvaliacao === 'erros' && !ehDivergencia(caso.veredito)) return false;
+      if (!termo) return true;
+      return `${caso.nome} ${caso.perfil} ${caso.cenarioRotulo}`.toLowerCase().includes(termo);
+    });
+  }, [casosAvaliacaoTodos, buscaAvaliacao, filtroAvaliacao]);
 
   /** Casos da tabela: com o resultado, quando já foi executado; senão, só os dados gerados. */
   const casosTabela: Array<CasoDemoResumo | CasoDemoResultado> = useMemo(() => {
@@ -878,6 +895,99 @@ export function DemonstracaoAcademica() {
               </div>
             )}
             <div className="demo-aviso">{metricas.experimental.observacao}</div>
+          </section>
+
+          <section className="demo-card">
+            <h2>Contas usadas na avaliação</h2>
+            <p className="demo-texto">
+              Os {casosAvaliacaoTodos.length} casos do conjunto de teste (held-out, semente{' '}
+              {metricas.experimental.semente}), com o gabarito e a classificação do sistema. Busque por
+              conta ou use um filtro.
+            </p>
+
+            <div className="demo-filtros">
+              <input
+                type="search"
+                placeholder="Buscar por conta, perfil ou cenário..."
+                aria-label="Buscar contas da avaliação"
+                value={buscaAvaliacao}
+                onChange={(e) => setBuscaAvaliacao(e.target.value)}
+              />
+              <button
+                type="button"
+                className={`demo-chip-filtro ${filtroAvaliacao === 'todas' ? 'ativa' : ''}`}
+                onClick={() => setFiltroAvaliacao('todas')}
+              >
+                Todas ({casosAvaliacaoTodos.length})
+              </button>
+              <button
+                type="button"
+                className={`demo-chip-filtro ${filtroAvaliacao === 'recorrentes' ? 'ativa' : ''}`}
+                onClick={() => setFiltroAvaliacao('recorrentes')}
+              >
+                Recorrentes
+              </button>
+              <button
+                type="button"
+                className={`demo-chip-filtro ${filtroAvaliacao === 'nao' ? 'ativa' : ''}`}
+                onClick={() => setFiltroAvaliacao('nao')}
+              >
+                Não recorrentes
+              </button>
+              <button
+                type="button"
+                className={`demo-chip-filtro ${filtroAvaliacao === 'erros' ? 'ativa' : ''}`}
+                onClick={() => setFiltroAvaliacao('erros')}
+              >
+                Erros ({totalErrosAvaliacao})
+              </button>
+            </div>
+
+            <div className="demo-tabela-wrap demo-tabela-rolagem">
+              <table className="demo-tabela">
+                <thead>
+                  <tr>
+                    <th>Conta</th>
+                    <th>Perfil</th>
+                    <th>Cenário gerado</th>
+                    <th>Ocorr.</th>
+                    <th>Gabarito</th>
+                    <th>Sistema</th>
+                    <th>Resultado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {casosAvaliacao.map((caso) => (
+                    <tr key={caso.id}>
+                      <td>{caso.nome}</td>
+                      <td>{caso.perfil}</td>
+                      <td>{caso.cenarioRotulo}</td>
+                      <td>{caso.ocorrencias}</td>
+                      <td>
+                        <span className={`demo-badge ${caso.esperado}`}>
+                          {caso.esperado === 'recorrente' ? 'Recorrente' : 'Não recorrente'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`demo-badge ${caso.obtido}`}>
+                          {caso.obtido === 'recorrente' ? 'Recorrente' : 'Não recorrente'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`demo-badge ${ehDivergencia(caso.veredito) ? 'erro' : 'acerto'}`}>
+                          {rotuloVeredito(caso.veredito)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {casosAvaliacao.length === 0 && (
+                    <tr>
+                      <td colSpan={7}>Nenhum caso neste filtro.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section className="demo-card">

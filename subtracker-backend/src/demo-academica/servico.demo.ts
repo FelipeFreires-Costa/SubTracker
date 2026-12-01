@@ -30,7 +30,7 @@ export const SEMENTE_MAXIMA = 2_147_483_647;
 export const PERFIS_PERMITIDOS = [1, 3, 5, 10] as const;
 export const PERFIS_PADRAO = 3;
 
-const ROTULO_CENARIO: Record<Cenario, string> = {
+export const ROTULO_CENARIO: Record<Cenario, string> = {
   R1_assinatura_fixa: 'Assinatura de valor fixo',
   R2_assinatura_reajuste: 'Assinatura com reajuste',
   R3_assinatura_mes_falho: 'Assinatura com mês sem cobrança',

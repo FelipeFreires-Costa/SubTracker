@@ -102,6 +102,21 @@ export interface ResultadoDemo {
   casos: CasoDemoResultado[];
 }
 
+/** Caso do conjunto de teste oficial (held-out), com gabarito e classificação do sistema. */
+export interface CasoAvaliacao {
+  id: string;
+  perfil: string;
+  nome: string;
+  cenario: string;
+  cenarioRotulo: string;
+  ocorrencias: number;
+  esperado: 'recorrente' | 'eventual';
+  obtido: 'recorrente' | 'eventual';
+  veredito: Veredito;
+  periodicidadeEsperada: string | null;
+  periodicidadeObtida: string | null;
+}
+
 export interface MetricasDemo {
   avisoGeral: string;
   divergenciasPromptIgnoradas: string[];
@@ -144,6 +159,7 @@ export interface MetricasDemo {
       realNaoPreditoNao: number;
     };
     observacao: string;
+    casos: CasoAvaliacao[];
   };
   desenvolvimento: {
     identificacao: string;

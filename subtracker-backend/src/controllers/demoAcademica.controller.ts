@@ -5,6 +5,7 @@ import { avaliarHeuristica } from '../avaliacao/avaliar.heuristica';
 import { avaliarConjuntoTeste } from '../avaliacao/avaliar.teste';
 import {
   EntradaDemoInvalida,
+  ROTULO_CENARIO,
   executarDemo,
   gerarDatasetAleatorio,
   lerPerfis,
@@ -115,6 +116,20 @@ function metricasOficiais() {
       },
       observacao:
         'TESTE OFICIAL INDEPENDENTE. Regras congeladas. Métricas = acordo com gabarito sintético controlado.',
+      // Casos do held-out oficial (mesmos números de heuristica.acuracia etc.), para a tabela da tela
+      casos: oficial.linhas.map((linha, indice) => ({
+        id: String(indice + 1),
+        perfil: linha.perfil,
+        nome: linha.nome,
+        cenario: linha.cenario,
+        cenarioRotulo: ROTULO_CENARIO[linha.cenario],
+        ocorrencias: linha.transacoes,
+        esperado: linha.esperado,
+        obtido: linha.obtido,
+        veredito: linha.veredito,
+        periodicidadeEsperada: linha.periodicidadeEsperada ?? null,
+        periodicidadeObtida: linha.periodicidadeObtida ?? null,
+      })),
     },
     desenvolvimento: {
       identificacao: 'Conjunto de desenvolvimento (N = 21)',
